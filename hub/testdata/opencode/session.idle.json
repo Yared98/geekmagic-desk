@@ -1,0 +1,7 @@
+{
+  "type": "session.idle",
+  "properties": {
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web"
+  }
+}

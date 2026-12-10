@@ -1,0 +1,18 @@
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/
+*.bin
+!data/pet/*.bin
+*.elf
+*.map
+/tmp/
+.DS_Store
+secrets.h
+config.json
+*.config.json
+*.bak
+hub.log*
+
+# Imagens e fontes de uso pessoal (tools/genlocal.py): não redistribuir
+data-local/

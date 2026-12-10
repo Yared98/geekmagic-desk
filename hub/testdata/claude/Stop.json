@@ -1,0 +1,6 @@
+{
+  "session_id": "claude-sess-001",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "Stop",
+  "stop_hook_active": false
+}

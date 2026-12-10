@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E0D12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="desk">
+<title>desk</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%230E0D12'/><g fill='%23FFC857'><rect x='4' y='2' width='1' height='1'/><rect x='11' y='2' width='1' height='1'/><rect x='5' y='3' width='1' height='1'/><rect x='10' y='3' width='1' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='9' y='4' width='1' height='1'/><rect x='7' y='5' width='2' height='1'/><rect x='1' y='6' width='6' height='1'/><rect x='9' y='6' width='6' height='1'/><rect x='1' y='7' width='6' height='1'/><rect x='9' y='7' width='6' height='1'/><rect x='7' y='8' width='2' height='1'/><rect x='6' y='9' width='1' height='1'/><rect x='9' y='9' width='1' height='1'/><rect x='5' y='10' width='1' height='1'/><rect x='10' y='10' width='1' height='1'/><rect x='4' y='11' width='1' height='1'/><rect x='11' y='11' width='1' height='1'/></g></svg>">
+<link rel="stylesheet" href="/css/pico.min.css">
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/alpine.min.js"></script>
+</head>
+
+<body x-data="app()" x-init="boot()">
+
+<main class="container">
+  <header class="tv-header">
+    <span class="tv-logo" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <g fill="#FFC857">
+          <rect x="4"  y="2"  width="1" height="1"/>
+          <rect x="11" y="2"  width="1" height="1"/>
+          <rect x="5"  y="3"  width="1" height="1"/>
+          <rect x="10" y="3"  width="1" height="1"/>
+          <rect x="6"  y="4"  width="1" height="1"/>
+          <rect x="9"  y="4"  width="1" height="1"/>
+          <rect x="7"  y="5"  width="2" height="1"/>
+          <rect x="1"  y="6"  width="6" height="1"/>
+          <rect x="9"  y="6"  width="6" height="1"/>
+          <rect x="1"  y="7"  width="6" height="1"/>
+          <rect x="9"  y="7"  width="6" height="1"/>
+          <rect x="7"  y="8"  width="2" height="1"/>
+          <rect x="6"  y="9"  width="1" height="1"/>
+          <rect x="9"  y="9"  width="1" height="1"/>
+          <rect x="5"  y="10" width="1" height="1"/>
+          <rect x="10" y="10" width="1" height="1"/>
+          <rect x="4"  y="11" width="1" height="1"/>
+          <rect x="11" y="11" width="1" height="1"/>
+        </g>
+      </svg>
+    </span>
+    <span class="tv-wordmark">desk</span>
+    <span class="tv-version" x-text="'v' + (state.fw || '...')"></span>
+  </header>
+
+  <nav class="tv-nav">
+    <button x-bind:class="{active: page==='status'}"   x-on:click="page='status'">Status</button>
+    <button x-bind:class="{active: page==='routine'}"  x-on:click="page='routine'; refreshRoutine()">Rotina</button>
+    <button x-bind:class="{active: page==='wifi'}"     x-on:click="page='wifi'">Wi-Fi</button>
+    <button x-bind:class="{active: page==='accounts'}" x-on:click="page='accounts'">Accounts</button>
+    <button x-bind:class="{active: page==='screen'}"   x-on:click="page='screen'; $nextTick(() => drawPetPreview())">Screen</button>
+    <button x-bind:class="{active: page==='place'}"    x-on:click="page='place'">Place &amp; time</button>
+    <button x-bind:class="{active: page==='agents'}"   x-on:click="page='agents'; refreshCards()">Agents</button>
+    <button x-bind:class="{active: page==='device'}"   x-on:click="page='device'">Device</button>
+  </nav>
+
+  <!-- PAIRING: shown when the device answers 401 -->
+  <article x-show="needPair" class="pair-panel">
+    <h2>Pair this browser</h2>
+    <div class="hint">Settings, backups, updates and agent cards need this browser to be paired. Ask the device for a code, then type the 4 digits it shows on its screen.</div>
+    <button class="primary" x-on:click="pairStart()" x-bind:disabled="pairBusy">Show a code on the device</button>
+    <div x-show="pairAsked" style="margin-top: 8px;">
+      <input inputmode="numeric" maxlength="4" autocomplete="one-time-code" x-model="pairCode" placeholder="0000" x-on:keydown.enter="pairSubmit()">
+      <button class="primary" x-on:click="pairSubmit()" x-bind:disabled="pairBusy || pairCode.length !== 4">Pair</button>
+    </div>
+    <div class="hint" x-text="pairMsg"></div>
+  </article>
+
+  <!-- STATUS -->
+  <section x-show="page==='status'" class="split">
+    <article>
+      <h2>Live state</h2>
+      <div class="info-row"><span class="k">Wi-Fi</span><span class="v" x-text="state.wifi || '—'"></span></div>
+      <div class="info-row"><span class="k">SSID</span><span class="v" x-text="state.ssid || '—'"></span></div>
+      <div class="info-row"><span class="k">IP</span><span class="v" x-text="state.ip || '—'"></span></div>
+      <div class="info-row"><span class="k">Signal</span><span class="v mint" x-text="state.rssi != null ? state.rssi + ' dBm' : '—'"></span></div>
+      <div class="info-row"><span class="k">Uptime</span><span class="v" x-text="formatUptime(state.uptime_s)"></span></div>
+      <div class="info-row"><span class="k">Free heap</span><span class="v amber" x-text="state.heap != null ? Math.round(state.heap/1024) + 'K' : '—'"></span></div>
+      <div class="info-row"><span class="k">desk-hub</span><span class="v" x-bind:class="state.hub_seen ? 'mint' : 'muted'" x-text="state.hub_seen ? 'connected' : 'waiting'"></span></div>
+      <div class="info-row"><span class="k">Claude</span><span class="v" x-bind:class="state.claude_configured ? 'mint' : 'muted'" x-text="state.claude_configured ? 'data ok' : 'waiting'"></span></div>
+      <div class="info-row"><span class="k">Codex</span><span class="v" x-bind:class="state.codex_configured ? 'mint' : 'muted'" x-text="state.codex_configured ? 'data ok' : 'waiting'"></span></div>
+      <div class="info-row"><span class="k">On screen</span><span class="v" x-text="state.active_channel || '—'"></span></div>
+      <button x-on:click="triggerRefresh()" class="secondary" style="margin-top: 12px;"
+              x-bind:disabled="refreshing" x-text="refreshing ? 'Refreshing...' : 'Refresh weather &amp; status'"></button>
+      <div class="channel-switch">
+        <select x-model="switchTo">
+          <template x-for="c in channelNames" :key="c">
+            <option :value="c" x-text="c"></option>
+          </template>
+        </select>
+        <button type="button" class="secondary" x-on:click="showChannel(switchTo)">Show</button>
+        <button type="button" class="secondary" x-on:click="showChannel(null)">Next</button>
+      </div>
+    </article>
+
+    <article>
+      <h2>Diagnostics</h2>
+      <div class="info-row"><span class="k">Max heap block</span><span class="v" x-bind:class="(state.maxblk||0) < 20480 ? 'coral' : 'mint'" x-text="kb(state.maxblk)"></span></div>
+      <div class="info-row"><span class="k">Lowest max block</span><span class="v" x-text="state.min_maxblk > 1e9 ? '—' : kb(state.min_maxblk)"></span></div>
+      <div class="info-row"><span class="k">Heap-deferred fetches</span><span class="v" x-text="state.heap_refusals ?? '—'"></span></div>
+      <div class="info-row"><span class="k">Last reset</span><span class="v" x-text="state.reset_reason || '—'"></span></div>
+      <div class="info-row"><span class="k">Next fetch</span><span class="v" x-text="state.next_fetch_s != null ? 'in ' + state.next_fetch_s + 's' : '—'"></span></div>
+      <template x-for="[name, s] in Object.entries(state.sources || {})" :key="name">
+        <div class="info-row">
+          <span class="k" x-text="name"></span>
+          <span class="v" x-bind:class="sourceClass(s)" x-text="sourceText(s)"></span>
+        </div>
+      </template>
+      <template x-for="[name, v] in Object.entries(state.vendor_status || {})" :key="'vs-' + name">
+        <div class="info-row">
+          <span class="k" x-text="name + ' status'"></span>
+          <span class="v" x-bind:class="v.level === 'operational' ? 'mint' : (v.level === 'unknown' ? 'muted' : 'amber')"
+                x-text="v.description || v.level"></span>
+        </div>
+      </template>
+      <div class="hint" x-text="'build ' + (state.build || '—')"></div>
+    </article>
+
+  </section>
+
+  <!-- ROTINA -->
+  <section x-show="page==='routine'">
+    <div class="cols">
+      <div class="col">
+        <article>
+          <h2>Rotina</h2>
+          <div class="info-row">
+            <span class="k">Estado</span>
+            <span class="v" x-bind:class="routineStatusClass()" x-text="formatRoutineStatus()"></span>
+          </div>
+          <label>Rótulo (opcional)</label>
+          <input x-model="routineForm.label" placeholder="deep work" maxlength="15">
+          <div class="channel-switch">
+            <button type="button" class="secondary" x-on:click="startRoutine('focus', 25, true, 5)">Foco 25/5</button>
+            <button type="button" class="secondary" x-on:click="startRoutine('focus', 50, true, 10)">Foco 50/10</button>
+            <button type="button" class="secondary danger" x-on:click="stopRoutine()"
+                    x-bind:disabled="!routine.mode || routine.mode === 'off'">Parar</button>
+          </div>
+          <label>Timer (1 a 180 min)</label>
+          <div class="channel-switch">
+            <input type="number" min="1" max="180" x-model.number="routineForm.minutes" placeholder="10" style="max-width: 120px; margin: 0;">
+            <button type="button" class="secondary" x-on:click="startRoutine('timer', routineForm.minutes, false, 0)">Timer</button>
+          </div>
+          <div class="hint">Enquanto ativo, o modo assume a tela; avisos das IAs continuam interrompendo.</div>
+        </article>
+        <article>
+          <h2>Modo reunião</h2>
+          <label class="row">
+            <input type="checkbox" x-model="settings.meetingMode" x-on:change="saveMeeting()">
+            Modo reunião
+          </label>
+          <div class="hint">Esconde projeto, detalhe e ferramenta nos cartões e na lista de agentes.</div>
+        </article>
+      </div>
+      <div class="col">
+        <article>
+          <h2>Recado</h2>
+          <label>Mensagem</label>
+          <input x-model="settings.routineNote" placeholder="Volto em 10 min" maxlength="39"
+                 x-on:keydown.enter="saveNote(settings.routineNote)">
+          <div class="hint">Mostra uma faixa âmbar no rodapé de Clock e Home e uma tela própria na rotação.</div>
+          <div class="channel-switch">
+            <button type="button" class="secondary" x-on:click="saveNote(settings.routineNote)">Salvar</button>
+            <button type="button" class="secondary" x-on:click="saveNote('')" x-bind:disabled="!settings.routineNote">Apagar</button>
+          </div>
+        </article>
+        <article>
+          <h2>Contagem regressiva</h2>
+          <div class="pair">
+            <div>
+              <label>Rótulo</label>
+              <input x-model="settings.countdownLabel" placeholder="férias" maxlength="15">
+            </div>
+            <div>
+              <label>Data</label>
+              <input type="date" x-bind:value="epochToDate(settings.countdownAt)"
+                     x-on:change="settings.countdownAt = dateToEpoch($event.target.value)">
+            </div>
+          </div>
+          <div class="hint" x-show="routine.countdown && routine.countdown.at > 0 && routine.countdown.days_left >= 0"
+               x-text="routine.countdown.days_left === 0 ? 'Hoje!' : (routine.countdown.days_left === 1 ? 'Amanhã!' : 'Faltam ' + routine.countdown.days_left + ' dias.')"></div>
+          <div class="channel-switch">
+            <button type="button" class="secondary" x-on:click="saveCountdown()">Salvar</button>
+            <button type="button" class="secondary" x-on:click="clearCountdown()" x-bind:disabled="!settings.countdownAt">Apagar</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WIFI -->
+  <section x-show="page==='wifi'">
+    <article>
+      <h2>Wi-Fi</h2>
+      <label>SSID</label>
+      <input x-model="settings.wifiSSID" placeholder="home network">
+      <label>Password</label>
+      <div class="input-toggle" x-data="{show:false}">
+        <input x-bind:type="show ? 'text' : 'password'" x-model="settings.wifiPass" placeholder="****">
+        <button type="button" class="toggle-vis" x-on:click="show=!show" x-text="show ? 'hide' : 'show'"></button>
+      </div>
+      <div class="hint">Save &amp; Restart applies new Wi-Fi credentials. Device will reboot.</div>
+      <button x-on:click="saveSettings(true)" class="primary" x-bind:disabled="saving" x-text="saving ? 'Saving...' : 'Save & Restart'"></button>
+    </article>
+  </section>
+
+  <!-- ACCOUNTS — everything about one provider in one card -->
+  <section x-show="page==='accounts'">
+    <div class="cols">
+      <div class="col">
+        <article>
+          <h2>Limits from desk-hub</h2>
+          <div class="hint">Claude, Codex and Antigravity limits are read on your PC by <code>desk-hub</code> and pushed here. This device keeps no account keys. Pair it with <code>desk-hub pair</code>; <code>desk-hub limits</code> shows what it sees.</div>
+          <div class="field-inline">
+            <span>Large number</span>
+            <select x-model="claudeHero">
+              <option value="session">Claude 5-hour window</option>
+              <option value="weekly">Claude weekly</option>
+            </select>
+          </div>
+        </article>
+        <article>
+          <h2>Checks</h2>
+          <div class="field-inline">
+            <span>Refresh weather every</span>
+            <select x-model.number="settings.refreshMin">
+              <template x-for="o in withCurrent([10, 15, 30, 60], settings.refreshMin)" :key="o">
+                <option :value="o" x-text="o + ' min'" :selected="o === settings.refreshMin"></option>
+              </template>
+            </select>
+          </div>
+          <div class="hint">Weather uses plain HTTP. Limits arrive from desk-hub, no account calls from the device.</div>
+          <label class="row"><input type="checkbox" x-model="settings.showStatus">Flag provider outages</label>
+          <div class="hint">Checks status.claude.com / status.openai.com every 15 min.</div>
+        </article>
+      </div>
+      <div class="col">
+        <article>
+          <h2>Codex</h2>
+          <div class="field-inline">
+            <span>Status-bar label</span>
+            <input class="short" x-model="settings.codexModelLabel" placeholder="GPT-5" maxlength="10">
+          </div>
+          <label class="row"><input type="checkbox" x-model="settings.codexWeeklyHero">Second window as large number</label>
+          <div class="hint">Only if Codex reports two windows again; today it has one.</div>
+        </article>
+      </div>
+    </div>
+    <div class="save-bar"><button x-on:click="saveSettings(false)" class="primary" x-bind:disabled="saving" x-text="saving ? 'Saving...' : 'Save'"></button></div>
+  </section>
+
+  <!-- SCREEN — what is shown, how it moves, how it looks, at night -->
+  <section x-show="page==='screen'">
+    <div class="cols">
+      <div class="col">
+        <article>
+          <h2>Channels</h2>
+          <template x-for="c in channelToggles()" :key="c.key">
+            <div class="channel-row">
+              <label class="row"><input type="checkbox" x-model="settings[c.key]"><span x-text="c.label"></span></label>
+              <span class="needs" x-bind:class="c.ready ? 'ok' : 'missing'" x-text="c.needs"></span>
+            </div>
+          </template>
+          <div class="field-inline" style="margin: 10px 0 4px 0;">
+            <span>Home style</span>
+            <select x-model.number="settings.homeStyle">
+              <option value="0">Info</option>
+              <option value="1">Pet</option>
+              <option value="2">Clock</option>
+            </select>
+          </div>
+          <div class="field-inline" x-show="settings.homeStyle == 2" style="margin: 4px 0;">
+            <span>Bar 1</span>
+            <select x-model.number="settings.homeBar1">
+              <option value="0">Off</option>
+              <option value="1">Claude 5h</option>
+              <option value="2">Claude week</option>
+              <option value="3">Codex 5h</option>
+              <option value="4">Codex week</option>
+              <option value="5">agy 5h</option>
+              <option value="6">agy week</option>
+              <option value="7">Temperature</option>
+              <option value="8">Humidity</option>
+            </select>
+          </div>
+          <div class="field-inline" x-show="settings.homeStyle == 2" style="margin: 4px 0 8px 0;">
+            <span>Bar 2</span>
+            <select x-model.number="settings.homeBar2">
+              <option value="0">Off</option>
+              <option value="1">Claude 5h</option>
+              <option value="2">Claude week</option>
+              <option value="3">Codex 5h</option>
+              <option value="4">Codex week</option>
+              <option value="5">agy 5h</option>
+              <option value="6">agy week</option>
+              <option value="7">Temperature</option>
+              <option value="8">Humidity</option>
+            </select>
+          </div>
+          <div class="field-inline" x-bind:class="{disabled: !settings.showPet && settings.homeStyle != 1 && !settings.petOnAlerts}" style="margin: 10px 0 8px 0; align-items: center; gap: 10px;">
+            <canvas id="pet-preview-canvas" width="64" height="64" title="Click to cycle frame"
+                    x-init="$nextTick(() => drawPetPreview())"
+                    x-effect="if (page === 'screen') drawPetPreview()"
+                    x-on:click="petMoodIdx = (petMoodIdx + 1) % petFrames; drawPetPreview()"
+                    style="width:64px; height:64px; image-rendering:pixelated; background:#000; border:1px solid #2b2938; border-radius:6px; cursor:pointer; flex-shrink:0;"></canvas>
+            <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span>Pet character</span>
+                <select x-model.number="settings.petKind" x-on:change="petMoodIdx = 0; drawPetPreview()" x-bind:disabled="!settings.showPet && settings.homeStyle != 1 && !settings.petOnAlerts">
+                  <option value="0">Default (Lilac)</option>
+                  <option value="3">Dev</option>
+                  <option value="4">Astronaut (data-local)</option>
+                </select>
+              </div>
+              <label class="row" style="margin:2px 0;"><input type="checkbox" x-model="settings.petOnAlerts">Pet on "Your turn" alerts</label>
+              <span class="hint" style="margin:0;" x-text="'Preview: frame ' + (petMoodIdx % petFrames + 1) + '/' + petFrames + ' (click sprite)'"></span>
+            </div>
+          </div>
+          <div class="hint">In rotation order. Night, Setup and agent cards appear on their own.</div>
+          <label>Market symbols</label>
+          <input x-model="settings.marketSymbols" placeholder="PETR4, USD-BRL, BTC, AAPL" maxlength="80">
+          <div class="hint">Up to 6, comma separated. B3 tickers beyond PETR4, MGLU3, VALE3 and ITUB4 need brapi_token, and US stocks need finnhub_token in the desk-hub config. Empty turns the list off.</div>
+        </article>
+      </div>
+      <div class="col">
+        <article>
+          <h2>Rotation &amp; look</h2>
+          <label class="row"><input type="checkbox" x-model="settings.autoRotate">Rotate through channels</label>
+          <div class="field-inline" x-bind:class="{disabled: !settings.autoRotate}">
+            <span>Each channel for</span>
+            <select x-model.number="settings.channelSec" x-bind:disabled="!settings.autoRotate">
+              <template x-for="o in withCurrent([3, 5, 8, 10, 15, 20, 30, 60], settings.channelSec)" :key="o">
+                <option :value="o" x-text="o + ' sec'" :selected="o === settings.channelSec"></option>
+              </template>
+            </select>
+          </div>
+          <div class="field-inline">
+            <span>Brightness</span>
+            <select x-model.number="settings.brightness">
+              <template x-for="o in withCurrent([10, 25, 50, 75, 80, 100], settings.brightness)" :key="o">
+                <option :value="o" x-text="o + '%'" :selected="o === settings.brightness"></option>
+              </template>
+            </select>
+          </div>
+          <label class="row"><input type="checkbox" x-model="settings.clock24h">24-hour clock</label>
+          <label class="row"><input type="checkbox" x-model="settings.invertDisplay">Invert colors</label>
+          <div class="hint">Only if colors look washed out on your panel.</div>
+        </article>
+        <article>
+          <h2>Night</h2>
+          <div class="field-inline">
+            <span>At night</span>
+            <select x-model.number="settings.nightMode">
+              <option value="0">Do nothing</option>
+              <option value="1">Dim, keep rotating</option>
+              <option value="2">Dim clock only</option>
+              <option value="3">Screen off</option>
+            </select>
+          </div>
+          <div class="pair" x-bind:class="{disabled: !settings.nightMode}">
+            <div><label>From</label>
+              <input type="time" x-bind:disabled="!settings.nightMode" x-bind:value="minToHHMM(settings.nightStartMin)"
+                     x-on:change="settings.nightStartMin = hhmmToMin($event.target.value)"></div>
+            <div><label>Until</label>
+              <input type="time" x-bind:disabled="!settings.nightMode" x-bind:value="minToHHMM(settings.nightEndMin)"
+                     x-on:change="settings.nightEndMin = hhmmToMin($event.target.value)"></div>
+          </div>
+          <div class="field-inline" x-bind:class="{disabled: settings.nightMode !== 1 && settings.nightMode !== 2}">
+            <span>Night brightness</span>
+            <select x-model.number="settings.nightBright" x-bind:disabled="settings.nightMode !== 1 && settings.nightMode !== 2">
+              <template x-for="o in withCurrent([5, 10, 15, 30, 50], settings.nightBright)" :key="o">
+                <option :value="o" x-text="o + '%'" :selected="o === settings.nightBright"></option>
+              </template>
+            </select>
+          </div>
+          <div class="hint" x-show="settings.nightMode >= 2">Rotation pauses; only red or urgent cards interrupt.</div>
+        </article>
+      </div>
+    </div>
+    <div class="save-bar"><button x-on:click="saveSettings(false)" class="primary" x-bind:disabled="saving" x-text="saving ? 'Saving...' : 'Save'"></button></div>
+  </section>
+
+  <!-- PLACE & TIME -->
+  <section x-show="page==='place'">
+    <div class="cols">
+      <div class="col">
+        <article>
+          <h2>You</h2>
+          <label>Your name</label>
+          <input x-model="settings.userName" placeholder="Avi" maxlength="16">
+          <div class="hint">On the boot greeting and the Clock channel.</div>
+          <label>Timezone</label>
+          <select x-model.number="settings.tzMinutes">
+            <template x-for="tz in withCurrentTz(settings.tzMinutes)" :key="tz.min">
+              <option :value="tz.min" x-text="tz.label" :selected="tz.min === settings.tzMinutes"></option>
+            </template>
+          </select>
+          <div class="hint">Fixed offset — no automatic daylight-saving switch.</div>
+        </article>
+      </div>
+      <div class="col">
+        <article>
+          <h2>Weather</h2>
+          <label>City search</label>
+          <input x-model="weatherCity" placeholder="Search city..." x-on:input.debounce.500ms="searchCity()">
+          <template x-if="cityResults && cityResults.length > 0">
+            <div class="city-results">
+              <template x-for="c in cityResults" :key="c.id">
+                <button type="button" class="city-result" x-on:click="selectCity(c)" x-text="c.name + (c.admin1 ? ', ' + c.admin1 : '') + ' (' + c.country_code + ')'"></button>
+              </template>
+            </div>
+          </template>
+          <div class="pair">
+            <div><label>Latitude</label><input type="number" step="0.0001" x-model.number="settings.weatherLat" placeholder="22.5726"></div>
+            <div><label>Longitude</label><input type="number" step="0.0001" x-model.number="settings.weatherLon" placeholder="88.3639"></div>
+          </div>
+          <div class="hint" x-text="hasLocation() ? 'Used by Weather, Forecast and Home.' : 'No location — Weather and Forecast stay hidden.'"></div>
+          <div class="field-inline">
+            <label class="row"><input type="checkbox" x-model="settings.useFahrenheit">Show °F</label>
+            <button type="button" class="secondary small" x-show="hasLocation()" x-on:click="clearLocation()">Clear location</button>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="save-bar"><button x-on:click="saveSettings(false)" class="primary" x-bind:disabled="saving" x-text="saving ? 'Saving...' : 'Save'"></button></div>
+  </section>
+
+  <!-- AGENTS — what agents show on the device, and how to connect them -->
+  <section x-show="page==='agents'">
+    <div class="cols">
+      <div class="col">
+        <article>
+          <h2>On the display now</h2>
+          <template x-if="cardsLocked">
+            <div class="hint">Enter this device's API token below (this browser remembers it) to see and dismiss cards.</div>
+          </template>
+          <template x-if="!cardsLocked && cards.length === 0">
+            <div class="hint">Nothing queued.</div>
+          </template>
+          <template x-for="c in cards" :key="c.id">
+            <div class="card-row">
+              <span class="kind" x-bind:class="'k-' + c.kind" x-text="c.kind"></span>
+              <span class="what">
+                <b x-text="c.title"></b><span x-show="c.value" x-text="' ' + c.value"></span>
+                <span class="muted" x-text="(c.body ? ' · ' + c.body : '') + ' · ' + (c.agent !== 'other' ? c.agent + ' · ' : '') + ago(Date.now() / 1000 - c.age_s)"></span>
+              </span>
+              <button type="button" class="secondary small" x-on:click="clearCard(c.id)">Dismiss</button>
+            </div>
+          </template>
+          <div class="channel-switch">
+            <button type="button" class="secondary" x-on:click="sendTestApproval()">Send test approval</button>
+            <button type="button" class="secondary" x-show="cards.length" x-on:click="clearCard(null)">Clear all</button>
+          </div>
+        </article>
+        <article>
+          <h2>Send a card</h2>
+          <label>Title</label>
+          <input x-model="pushForm.title" placeholder="TESTS PASSED" maxlength="27">
+          <label>Big value (optional)</label>
+          <input x-model="pushForm.value" placeholder="142/142" maxlength="15">
+          <label>Detail (optional)</label>
+          <input x-model="pushForm.body" placeholder="main · 4 min" maxlength="39">
+          <div class="pair">
+            <div><label>Kind</label>
+              <select x-model="pushForm.kind">
+                <template x-for="k in ['info','success','warning','error','progress','input','approval']" :key="k">
+                  <option :value="k" x-text="k" :selected="k === pushForm.kind"></option>
+                </template>
+              </select></div>
+            <div><label>Shown for</label>
+              <select x-model.number="pushForm.ttl_s">
+                <option value="30">30 sec</option>
+                <option value="120">2 min</option>
+                <option value="600">10 min</option>
+                <option value="0">until dismissed</option>
+              </select></div>
+          </div>
+          <button x-on:click="sendPush()" class="secondary">Send to display</button>
+        </article>
+      </div>
+      <div class="col">
+        <article>
+          <h2>Approvals</h2>
+          <label class="row"><input type="checkbox" x-model="settings.pinApprovals">Hold the screen until answered</label>
+          <label class="row"><input type="checkbox" x-model="settings.flashApprovals">Blink the screen while waiting (first 3 min)</label>
+          <div class="hint">Rotation pauses on the card while an agent waits on you. The bottom strip turns amber on every screen either way.</div>
+          <div class="field-inline">
+            <span>Give up after</span>
+            <select x-model.number="settings.approvalTtlMin">
+              <template x-for="o in withCurrent([5, 10, 15, 30, 60, 120, 240], settings.approvalTtlMin)" :key="o">
+                <option :value="o" x-text="o + ' min'" :selected="o === settings.approvalTtlMin"></option>
+              </template>
+            </select>
+          </div>
+          <label class="row"><input type="checkbox" x-model="settings.agentDoneCards">"DONE" card when an agent finishes</label>
+          <label class="row"><input type="checkbox" x-model="settings.agentNightShow">Show approvals at night too</label>
+          <div class="hint">Off: only the strip lights up at night.</div>
+        </article>
+        <article>
+          <h2>Device token</h2>
+          <label>Token (this browser got it by pairing)</label>
+          <div class="input-toggle" x-data="{show:false}">
+            <input x-bind:type="show ? 'text' : 'password'" x-model="settings.apiToken" placeholder="blank = new token (unpairs every browser)">
+            <button type="button" class="toggle-vis" x-on:click="show=!show" x-text="show ? 'hide' : 'show'"></button>
+          </div>
+          <div class="hint">Required by settings, backups, updates, push, hooks and MCP: <code>Authorization: Bearer …</code>, or user <code>desk</code> + token as the password for <code>/update</code>.</div>
+        </article>
+      </div>
+    </div>
+    <div class="save-bar inline"><button x-on:click="saveSettings(false)" class="primary" x-bind:disabled="saving" x-text="saving ? 'Saving...' : 'Save approvals & token'"></button></div>
+    <article>
+      <h2>Connect your agents (desk-hub)</h2>
+      <div class="hint"><b>1. Pair &amp; install hooks</b> — run on your PC (Node.js &ge; 20; configures Claude, Codex, agy, Gemini and OpenCode):</div>
+      <pre class="snippet" x-text="installSnippet()"></pre>
+      <div class="hint"><b>2. MCP (optional)</b> — lets agents push their own cards (progress, done, failed). Add to <code>.mcp.json</code>:</div>
+      <pre class="snippet" x-text="mcpSnippet()"></pre>
+      <div class="hint">Or push a card directly via HTTP:</div>
+      <pre class="snippet" x-text="curlSnippet()"></pre>
+    </article>
+  </section>
+
+  <!-- DEVICE -->
+  <section x-show="page==='device'">
+    <article>
+      <h2>Firmware</h2>
+      <div class="info-row"><span class="k">Version</span><span class="v" x-text="state.fw || '—'"></span></div>
+      <div class="hint" style="margin-top: 16px;">
+        OTA upload: <a href="/update" style="color: var(--sky);">/update</a> (user <code>desk</code>, password = device token, see Agents).
+      </div>
+      <pre class="snippet" x-text="otaSnippet()"></pre>
+    </article>
+    <article>
+      <h2>Config backup</h2>
+      <button x-on:click="exportConfig()" class="secondary">Download config.json</button>
+      <input type="file" x-ref="importFile" x-on:change="importConfig" accept=".json" style="display:none">
+      <button x-on:click="$refs.importFile.click()" class="secondary" style="margin-top: 8px;">Import config.json</button>
+      <div class="hint">Export before flashing the LittleFS image (fonts/web UI updates).</div>
+    </article>
+    <article>
+      <h2>Power</h2>
+      <button x-on:click="reboot()" class="secondary">Reboot device</button>
+      <div class="hint">Restarts the device. Config preserved.</div>
+    </article>
+    <article>
+      <h2>Danger zone</h2>
+      <button x-on:click="factoryReset()" class="danger">Factory reset</button>
+    </article>
+  </section>
+
+  <!-- Toast -->
+  <div class="toast" x-show="toast.msg" x-text="toast.msg"
+       x-bind:class="toast.error ? 'error' : ''"></div>
+</main>
+
+<script>
+function app() {
+  return {
+    page: 'status',
+    state: {},
+    settings: {},
+    routine: { mode: 'off', remaining_s: 0, round: 0, cycle: false, label: '', countdown: { label: '', at: 0, days_left: -1 } },
+    routineForm: { label: '', minutes: 10 },
+    pushForm: { title: '', value: '', body: '', kind: 'success', ttl_s: 30 },
+    cards: [],
+    cardsLocked: false,
+    toast: { msg: '', error: false, _t: null },
+    saving: false,
+    refreshing: false,
+    needPair: false,
+    pairAsked: false,
+    pairBusy: false,
+    pairCode: '',
+    pairMsg: '',
+    weatherCity: '',
+    cityResults: [],
+    switchTo: 'Home',
+    petMoodIdx: 0,
+    petFrames: 4,
+    petCache: {},
+    channelNames: ['Home', 'Note', 'Pet', 'Sessions', 'Agents', 'Claude', 'Codex', 'AI', 'Quotas', 'Today', 'Workers', 'PC', 'Agenda', 'Trend', 'Weather', 'Forecast', 'Countdown', 'Clock', 'Info', 'Focus', 'Setup'],
+
+    // Claude hero as a two-way choice instead of a bare checkbox.
+    get claudeHero() { return this.settings.claudeWeeklyHero ? 'weekly' : 'session'; },
+    set claudeHero(v) { this.settings.claudeWeeklyHero = (v === 'weekly'); },
+
+    // Preset list plus the stored value, so a value set via API/import (the
+    // firmware accepts any value in range) still shows — and survives a save.
+    withCurrent(list, cur) {
+      const v = Number(cur);
+      if (!Number.isFinite(v) || list.includes(v)) return list;
+      return [...list, v].sort((a, b) => a - b);
+    },
+    withCurrentTz(cur) {
+      const z = this.tzZones();
+      if (cur == null || z.some(t => t.min === cur)) return z;
+      const sign = cur < 0 ? '-' : '+', a = Math.abs(cur);
+      const label = `UTC${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+      return [...z, {min: cur, label}].sort((x, y) => x.min - y.min);
+    },
+
+    hasLocation() { return !!(this.settings.weatherLat || this.settings.weatherLon); },
+    clearLocation() { this.settings.weatherLat = 0; this.settings.weatherLon = 0; this.weatherCity = ''; },
+
+    // Channel toggles in the device's rotation order, with what each needs.
+    channelToggles() {
+      const hub = !!this.state.hub_seen, loc = this.hasLocation();
+      return [
+        {key: 'showHome',     label: 'Home dashboard', needs: 'ready', ready: true},
+        {key: 'showClaude',   label: 'Claude usage',   needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showCodex',    label: 'Codex usage',    needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showQuotas',   label: 'Quotas (limits)', needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showAiDash',   label: 'AI dashboard',   needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showTrend',    label: '7-day trend',    needs: hub ? 'fills in over days' : 'needs desk-hub', ready: hub},
+        {key: 'showSpend',    label: 'Today (tokens)', needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showWorkers',  label: 'Workers',        needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showPc',       label: 'PC (CPU/RAM/GPU)', needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showAgenda',   label: 'Agenda',         needs: hub ? 'ready' : 'needs desk-hub', ready: hub},
+        {key: 'showMarket',   label: 'Market (quotes)', needs: !hub ? 'needs desk-hub' : (this.settings.marketSymbols ? 'ready' : 'set symbols'), ready: hub && !!this.settings.marketSymbols},
+        {key: 'showPet',      label: 'Pet when idle',  needs: 'ready', ready: true},
+        {key: 'showWeather',  label: 'Weather now',    needs: loc ? 'ready' : 'needs location', ready: loc},
+        {key: 'showForecast', label: '3-day forecast', needs: loc ? 'ready' : 'needs location', ready: loc},
+        {key: 'showClock',    label: 'Clock',          needs: 'ready', ready: true},
+        {key: 'showInfo',     label: 'Device info',    needs: 'ready', ready: true},
+      ];
+    },
+
+    // The device masks the API token as "***" on read. The real value is kept
+    // in this browser (saved when the user types it) for authenticated calls.
+    localToken() {
+      const t = this.settings.apiToken;
+      if (t && t !== '***') return t;
+      try { return localStorage.getItem('desk.token') || ''; } catch (e) { return ''; }
+    },
+    storeToken(t) {
+      try { t ? localStorage.setItem('desk.token', t) : localStorage.removeItem('desk.token'); } catch (e) {}
+    },
+    authHeaders(extra = {}) {
+      const t = this.localToken();
+      return t ? {...extra, Authorization: 'Bearer ' + t} : extra;
+    },
+    // fetch() to the device with the token; a 401 opens the pairing panel.
+    async api(url, opts = {}) {
+      const r = await fetch(url, {...opts, headers: this.authHeaders(opts.headers || {})});
+      if (r.status === 401) this.needPair = true;
+      return r;
+    },
+
+    async pairStart() {
+      this.pairBusy = true;
+      try {
+        const r = await fetch('/api/pair/start', {method: 'POST'});
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { this.pairAsked = true; this.pairCode = ''; this.pairMsg = 'The code is on the device screen for ' + Math.round(d.ttl_s / 60) + ' min.'; }
+        else this.pairMsg = d.error === 'locked' ? 'Too many wrong codes. Try again in ' + Math.ceil(d.retry_s / 60) + ' min.' : 'Wait ' + d.retry_s + ' s and try again.';
+      } catch (e) { this.pairMsg = 'Network error'; }
+      finally { this.pairBusy = false; }
+    },
+    async pairSubmit() {
+      this.pairBusy = true;
+      try {
+        const r = await fetch('/api/pair', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                            body: JSON.stringify({code: this.pairCode})});
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.token) {
+          this.storeToken(d.token);
+          this.needPair = false; this.pairAsked = false; this.pairCode = ''; this.pairMsg = '';
+          this.showToast('Paired');
+          await this.loadSettings();
+        } else if (r.status === 403) { this.pairMsg = 'Wrong code.'; this.pairCode = ''; }
+        else if (r.status === 429) { this.pairMsg = 'Too many wrong codes. Try again in ' + Math.ceil(d.retry_s / 60) + ' min.'; this.pairAsked = false; }
+        else { this.pairMsg = 'That code is gone. Ask for a new one.'; this.pairAsked = false; }
+      } catch (e) { this.pairMsg = 'Network error'; }
+      finally { this.pairBusy = false; }
+    },
+
+    async boot() {
+      // The tab lives in the URL (desk.local/#routine), so a home-screen
+      // shortcut can open straight on it.
+      const tabs = ['status', 'routine', 'wifi', 'accounts', 'screen', 'place', 'agents', 'device'];
+      const fromHash = location.hash.slice(1);
+      if (tabs.includes(fromHash)) this.page = fromHash;
+      this.$watch('page', (p) => history.replaceState(null, '', '#' + p));
+      await this.refreshState();
+      await this.loadSettings();
+      await this.refreshRoutine();
+      // Periodic state refresh
+      setInterval(() => {
+        this.refreshState();
+        if (this.page === 'agents') this.refreshCards();
+        if (this.page === 'routine') this.refreshRoutine();
+      }, 5000);
+      setInterval(() => {
+        if (this.routine.mode && this.routine.mode !== 'off' && this.routine.remaining_s > 0) {
+          this.routine.remaining_s--;
+          if (this.routine.remaining_s === 0) this.refreshRoutine();
+        }
+      }, 1000);
+    },
+
+    async refreshState() {
+      try {
+        const r = await fetch('/api/state');
+        if (r.ok) this.state = await r.json();
+      } catch (e) { /* network blip, keep last state */ }
+    },
+
+    async loadSettings() {
+      try {
+        const r = await this.api('/api/settings');
+        if (r.ok) this.settings = await r.json();
+      } catch (e) { this.showToast('Failed to load settings', true); }
+    },
+
+    async saveSettings(restart) {
+      this.saving = true;
+      const t = this.settings.apiToken;
+      try {
+        const r = await this.api('/api/settings', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({...this.settings, _restart: restart})
+        });
+        if (r.ok) {
+          if (t !== '***') this.storeToken(t);     // blank: the device made a new one, pair again
+          this.showToast(restart ? 'Saved — restarting...' : 'Saved');
+          if (restart) setTimeout(() => location.reload(), 3000);
+        } else {
+          this.showToast('Save failed', true);
+        }
+      } catch (e) { this.showToast('Network error', true); }
+      finally { this.saving = false; }
+    },
+
+    async sendPush() {
+      const c = {...this.pushForm};
+      if (!c.value) delete c.value;
+      if (!c.body) delete c.body;
+      await this.postCard(c);
+    },
+
+    async refreshRoutine() {
+      try {
+        const r = await this.api('/api/desk/routine');
+        if (r.ok) this.routine = await r.json();
+      } catch (e) { /* keep last routine */ }
+    },
+    routineStatusClass() {
+      const m = this.routine.mode;
+      if (m === 'focus') return 'coral';
+      if (m === 'break') return 'mint';
+      if (m === 'timer') return 'sky';
+      return 'muted';
+    },
+    formatRoutineStatus() {
+      const rt = this.routine || {};
+      if (!rt.mode || rt.mode === 'off') return 'parado';
+      const sec = Math.max(0, Number(rt.remaining_s) || 0);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      let s = rt.mode.toUpperCase() + ' · ' + mm + ':' + ss;
+      if (rt.label) s += ' · ' + rt.label;
+      if (rt.cycle) {
+        const r = rt.mode === 'break' && rt.round > 0 ? ((rt.round - 1) % 4) + 1 : (rt.round % 4) + 1;
+        s += ' · ' + r + '/4';
+      }
+      return s;
+    },
+    async startRoutine(mode, minutes, cycle, breakMin) {
+      const m = Math.max(1, Math.min(180, Math.round(Number(minutes) || 10)));
+      const body = { mode, minutes: m, label: this.routineForm.label || '', cycle: !!cycle };
+      if (breakMin > 0) body.break_min = breakMin;
+      try {
+        const r = await this.api('/api/desk/routine', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body)
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast('Rotina iniciada');
+          this.refreshState();
+        } else {
+          this.showToast('Falha ao iniciar (HTTP ' + r.status + ')', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+    async stopRoutine() {
+      try {
+        const r = await this.api('/api/desk/routine', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ mode: 'off' })
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast('Rotina parada');
+          this.refreshState();
+        } else {
+          this.showToast('Falha ao parar (HTTP ' + r.status + ')', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+    async saveNote(text) {
+      const t = text || '';
+      this.settings.routineNote = t;
+      try {
+        const r = await this.api('/api/desk/note', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ text: t })
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast(t ? 'Recado salvo' : 'Recado apagado');
+          this.refreshState();
+        } else {
+          this.showToast('Falha ao salvar recado', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+    async saveMeeting() {
+      try {
+        const r = await this.api('/api/desk/meeting', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ on: !!this.settings.meetingMode })
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast(this.settings.meetingMode ? 'Modo reunião ativado' : 'Modo reunião desativado');
+        } else {
+          this.showToast('Falha ao alterar modo reunião', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+    dateToEpoch(ymd) {
+      if (!ymd) return 0;
+      const [y, m, d] = ymd.split('-').map(Number);
+      if (!y || !m || !d) return 0;
+      const tz = Number(this.settings.tzMinutes) || 0;
+      return Math.floor(Date.UTC(y, m - 1, d, 23, 59, 59) / 1000) - tz * 60;
+    },
+    epochToDate(at) {
+      if (!at) return '';
+      const tz = Number(this.settings.tzMinutes) || 0;
+      return new Date((Number(at) + tz * 60) * 1000).toISOString().slice(0, 10);
+    },
+    async saveCountdown() {
+      const at = Number(this.settings.countdownAt) || 0;
+      if (!at) { this.showToast('Escolha uma data', true); return; }
+      try {
+        const r = await this.api('/api/desk/countdown', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ label: this.settings.countdownLabel || '', at })
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast('Contagem salva');
+          this.refreshState();
+        } else {
+          this.showToast('Falha ao salvar contagem', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+    async clearCountdown() {
+      this.settings.countdownLabel = '';
+      this.settings.countdownAt = 0;
+      try {
+        const r = await this.api('/api/desk/countdown', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ label: '', at: 0 })
+        });
+        if (r.ok) {
+          this.routine = await r.json();
+          this.showToast('Contagem apagada');
+          this.refreshState();
+        } else {
+          this.showToast('Falha ao apagar contagem', true);
+        }
+      } catch (e) { this.showToast('Erro de rede', true); }
+    },
+
+    async triggerRefresh() {
+      this.refreshing = true;
+      try {
+        const r = await this.api('/api/refresh', {method: 'POST'});
+        if (r.ok) this.showToast('Refresh triggered');
+        else this.showToast('Refresh failed (HTTP ' + r.status + ')', true);
+      } catch (e) { this.showToast('Network error', true); }
+      finally { this.refreshing = false; }
+    },
+
+    async drawPetPreview() {
+      const cvs = document.getElementById('pet-preview-canvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const kind = Number(this.settings.petKind) || 0;
+      if (kind === 4) {
+        // The astronaut has no .bin on the device (it comes from /gm/astro.dimg): a label instead.
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        ctx.fillStyle = '#c9a6ff';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ASTRO', cvs.width / 2, cvs.height / 2 + 4);
+        return;
+      }
+      const files = { 0: '/pet/pet.bin', 3: '/pet/dev.bin' };
+      const pals = {
+        0: [null, '#683ea4', '#c9a6ff', '#f4f1ea'],
+        3: [null, '#5c3818', '#2a6494', '#ffb48a'],
+      };
+      const url = files[kind] || files[0];
+      const pal = pals[kind] || pals[0];
+      try {
+        if (!this.petCache[url]) {
+          const r = await fetch(url);
+          if (!r.ok) return;
+          this.petCache[url] = new Uint8Array(await r.arrayBuffer());
+        }
+        const buf = this.petCache[url];
+        if (buf.length < 8 || buf[0] !== 80 || buf[1] !== 69 || buf[2] !== 84 || buf[3] !== 49) return;
+        const w = buf[4], h = buf[5], frames = buf[6];
+        this.petFrames = frames;
+        const fidx = this.petMoodIdx % frames;
+        const off = 8 + fidx * (w * h / 4);
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        const s = Math.floor(cvs.width / w);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const b = buf[off + y * (w / 4) + (x >> 2)];
+            const idx = (b >> (6 - 2 * (x & 3))) & 3;
+            if (!idx) continue;
+            ctx.fillStyle = pal[idx];
+            ctx.fillRect(x * s, y * s, s, s);
+          }
+        }
+      } catch (e) {}
+    },
+
+    async showChannel(name) {
+      try {
+        const r = await this.api('/api/channel', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(name ? {name} : {action: 'next'})
+        });
+        if (r.ok) { const d = await r.json(); this.showToast('Showing ' + d.active); this.refreshState(); }
+        else if (r.status === 404) this.showToast(name + ' is not enabled', true);
+        else this.showToast('Switch failed (HTTP ' + r.status + ')', true);
+      } catch (e) { this.showToast('Network error', true); }
+    },
+
+    kb(n) { return n != null ? Math.round(n / 1024) + 'K' : '—'; },
+    ago(epoch) {
+      if (!epoch) return 'never';
+      const s = Math.max(0, Math.round(Date.now() / 1000 - epoch));
+      if (s < 90) return s + 's ago';
+      if (s < 5400) return Math.round(s / 60) + 'm ago';
+      return Math.round(s / 3600) + 'h ago';
+    },
+    // Plain-language credential status for the Accounts tab.
+    credChip(name) {
+      const s = (this.state.sources || {})[name] || {};
+      const exp = s.expires_at ? new Date(s.expires_at * 1000) : null;
+      const day = exp ? exp.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
+      const inDays = exp ? Math.max(0, Math.round((exp - Date.now()) / 86400000)) : 0;
+      const resets = s.resets ? ` · ${s.resets.left} reset credit${s.resets.left > 1 ? 's' : ''}` : '';
+      switch (s.cred) {
+        case 'not_set':  return {cls: 'muted', text: 'Not set'};
+        case 'checking': return {cls: 'muted', text: 'Checking…'};
+        case 'ok':       return {cls: 'mint',  text: 'Working' + (day ? ` · expires ${day}` : '') + resets};
+        case 'expiring': return {cls: 'amber', text: `Expires ${day} (in ${inDays}d) — paste a fresh one soon` + resets};
+        case 'expired':  return {cls: 'coral', text: `Expired ${day} — paste a new one below`};
+        case 'rejected': return {cls: 'coral', text: `Rejected (HTTP ${s.code}) — paste a new one below`};
+        case 'blocked':  return {cls: 'amber', text: 'Blocked by a Cloudflare challenge — the key itself is fine; retrying every 15 min'};
+        default:         return {cls: 'muted', text: ''};
+      }
+    },
+    sourceText(s) {
+      if (s.cred && !['ok', 'checking', 'not_set'].includes(s.cred)) return this.credChipText(s);
+      let t = s.valid ? 'ok · ' + this.ago(s.last_ok) : (s.err || 'waiting');
+      if (s.resets) t += ' · ' + s.resets.left + ' reset' + (s.resets.left > 1 ? 's' : '');
+      if (s.fails) t += ' · ' + s.fails + ' fail' + (s.fails > 1 ? 's' : '') + ', retry ' + s.backoff_s + 's';
+      return t;
+    },
+    credChipText(s) {
+      return {expiring: 'token expiring', expired: 'token expired', rejected: 'token rejected (' + s.code + ')',
+              blocked: 'blocked by Cloudflare'}[s.cred] || s.cred;
+    },
+    sourceClass(s) {
+      if (s.cred === 'expired' || s.cred === 'rejected' || s.auth_bad) return 'coral';
+      if (s.cred === 'blocked' || s.cred === 'expiring') return 'amber';
+      if (s.fails) return 'amber';
+      return s.valid ? 'mint' : 'muted';
+    },
+    minToHHMM(m) {
+      m = m || 0;
+      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    },
+    hhmmToMin(v) {
+      const [h, m] = (v || '0:0').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    },
+
+    async factoryReset() {
+      if (!confirm('Erase all config and reboot?')) return;
+      try {
+        const r = await this.api('/api/factory-reset', {method: 'POST'});
+        if (r.ok) this.showToast('Resetting...');
+      } catch (e) {}
+    },
+
+    async reboot() {
+      if (!confirm('Reboot device?')) return;
+      try {
+        const r = await this.api('/api/reboot', {method: 'POST'});
+        if (r.ok) this.showToast('Rebooting...');
+      } catch (e) {}
+    },
+
+    async searchCity() {
+      if (!this.weatherCity || this.weatherCity.length < 2) { this.cityResults = []; return; }
+      try {
+        const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(this.weatherCity) + '&count=5&language=en');
+        const d = await r.json();
+        this.cityResults = d.results || [];
+      } catch (e) { this.cityResults = []; }
+    },
+
+    selectCity(c) {
+      this.settings.weatherLat = Math.round(c.latitude * 10000) / 10000;
+      this.settings.weatherLon = Math.round(c.longitude * 10000) / 10000;
+      this.weatherCity = c.name + (c.admin1 ? ', ' + c.admin1 : '');
+      this.cityResults = [];
+    },
+
+    async exportConfig() {
+      if (!confirm('This file contains your API keys and Wi-Fi password in plain text. Continue?')) return;
+      const r = await this.api('/api/export');
+      if (!r.ok) { this.showToast('Export failed (HTTP ' + r.status + ')', true); return; }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'desk-config.json'; a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    async importConfig(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const r = await this.api('/api/import', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: text
+      });
+      if (r.ok) {
+        this.showToast('Imported — restarting...');
+        setTimeout(() => location.reload(), 3000);
+      } else {
+        this.showToast('Import failed', true);
+      }
+    },
+
+    showToast(msg, error=false) {
+      this.toast = { msg, error };
+      if (this.toast._t) clearTimeout(this.toast._t);
+      this.toast._t = setTimeout(() => this.toast.msg = '', 3000);
+    },
+
+    formatUptime(s) {
+      if (!s) return '—';
+      const h = Math.floor(s/3600), m = Math.floor((s%3600)/60);
+      if (h > 0) return h + 'h ' + m + 'm';
+      return m + 'm';
+    },
+
+    tzRange() { return Array.from({length: 27}, (_, i) => i - 12); },
+    tzZones() {
+      // Minute-precision timezone list. Includes half-hour and 45-min zones.
+      const z = [
+        [-720, 'UTC-12:00'], [-660, 'UTC-11:00'], [-600, 'UTC-10:00'],
+        [-570, 'UTC-09:30 (Marquesas)'], [-540, 'UTC-09:00'], [-480, 'UTC-08:00'],
+        [-420, 'UTC-07:00'], [-360, 'UTC-06:00'], [-300, 'UTC-05:00'],
+        [-270, 'UTC-04:30'], [-240, 'UTC-04:00'],
+        [-210, 'UTC-03:30 (Newfoundland)'], [-180, 'UTC-03:00'],
+        [-120, 'UTC-02:00'], [-60, 'UTC-01:00'], [0, 'UTC'],
+        [60, 'UTC+01:00'], [120, 'UTC+02:00'], [180, 'UTC+03:00'],
+        [210, 'UTC+03:30 (Iran)'], [240, 'UTC+04:00'],
+        [270, 'UTC+04:30 (Afghanistan)'], [300, 'UTC+05:00'],
+        [330, 'UTC+05:30 (India, Sri Lanka)'], [345, 'UTC+05:45 (Nepal)'],
+        [360, 'UTC+06:00'], [390, 'UTC+06:30 (Myanmar)'],
+        [420, 'UTC+07:00'], [480, 'UTC+08:00'],
+        [525, 'UTC+08:45 (Eucla)'], [540, 'UTC+09:00'],
+        [570, 'UTC+09:30 (Adelaide)'], [600, 'UTC+10:00'],
+        [630, 'UTC+10:30 (Lord Howe)'], [660, 'UTC+11:00'],
+        [720, 'UTC+12:00'], [765, 'UTC+12:45 (Chatham)'],
+        [780, 'UTC+13:00'], [840, 'UTC+14:00'],
+      ];
+      return z.map(([min, label]) => ({min, label}));
+    },
+
+    // Snippet token: the locally known value, or a placeholder when the device
+    // has one set but this browser doesn't know it.
+    snippetToken() {
+      return this.localToken() || '<your-token>';
+    },
+
+    curlSnippet() {
+      const tok = this.snippetToken();
+      const auth = tok ? `\n  -H "Authorization: Bearer ${tok}" \\` : '';
+      return `curl -X POST http://${this.state.ip || 'desk.local'}/push \\${auth}
+  -H "Content-Type: application/json" \\
+  -d '{"id":"build","kind":"success","title":"BUILD PASSED","value":"142/142","ttl_s":60}'`;
+    },
+
+    deviceUrl() { return 'http://' + (this.state.ip || 'desk.local'); },
+
+    otaSnippet() {
+      return `curl -u desk:${this.snippetToken()} -F "firmware=@firmware.bin" ${this.deviceUrl()}/update
+# then, if fonts or this page changed:
+curl -u desk:${this.snippetToken()} -F "filesystem=@littlefs.bin" ${this.deviceUrl()}/update`;
+    },
+
+    installSnippet() {
+      const host = this.state.ip || 'desk.local';
+      return `node hub/desk-hub.mjs pair ${host}
+node hub/desk-hub.mjs install all
+node hub/desk-hub.mjs test claude`;
+    },
+
+    // The live queue (GET /push). Needs the API token when one is set.
+    async refreshCards() {
+      try {
+        const r = await this.api('/push');
+        if (r.status === 401) { this.cardsLocked = true; return; }
+        if (r.ok) { this.cards = (await r.json()).cards || []; this.cardsLocked = false; }
+      } catch (e) { /* keep last list */ }
+    },
+    async clearCard(id) {
+      try {
+        const r = await this.api('/push/clear', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(id ? {id} : {all: true})
+        });
+        if (!r.ok) this.showToast('Clear failed (HTTP ' + r.status + ')', true);
+      } catch (e) { this.showToast('Network error', true); }
+      this.refreshCards();
+    },
+    async sendTestApproval() {
+      await this.postCard({id: 'test:approval', kind: 'approval', agent: 'claude', project: 'desk',
+                           title: 'APPROVAL NEEDED', body: 'Bash: pio run -e nodemcuv2', ttl_s: 120});
+    },
+    async postCard(card) {
+      try {
+        const r = await this.api('/push', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(card)
+        });
+        if (r.ok) this.showToast('Shown on device');
+        else this.showToast('Push failed (HTTP ' + r.status + ')', true);
+      } catch (e) { this.showToast('Network error', true); }
+      this.refreshCards();
+    },
+
+    mcpSnippet() {
+      const url = `http://${this.state.ip || 'desk.local'}/mcp`;
+      const tok = this.snippetToken();
+      const auth = tok ? `,\n        "headers": {"Authorization": "Bearer ${tok}"}` : '';
+      return `{
+  "mcpServers": {
+    "desk": {
+      "type": "http",
+      "url": "${url}"${auth}
+    }
+  }
+}`;
+    }
+  };
+}
+</script>
+
+</body>
+</html>

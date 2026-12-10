@@ -1,0 +1,11 @@
+{
+  "session_id": "claude-sess-001",
+  "transcript_path": "/home/dev/.claude/projects/minha-api/transcript.jsonl",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "src/auth/login.ts"
+  },
+  "tool_response": "conteúdo gigante confidencial do arquivo que nunca deve sair do hub"
+}

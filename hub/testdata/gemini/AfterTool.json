@@ -1,0 +1,10 @@
+{
+  "session_id": "gemini-sess-42",
+  "cwd": "C:\\Projetos\\frontend-app",
+  "hook_event_name": "AfterTool",
+  "tool_name": "read_file",
+  "tool_input": {
+    "file_path": "src/App.tsx"
+  },
+  "tool_response": "export function App() { return null; }"
+}

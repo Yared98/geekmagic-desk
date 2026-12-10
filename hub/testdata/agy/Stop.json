@@ -1,0 +1,18 @@
+{
+  "artifactDirectoryPath": "C:\\Users\\me\\.gemini\\antigravity-cli\\brain\\1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "continuationActive": false,
+  "conversationId": "1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "cwd": "C:\\work\\demo",
+  "error": "",
+  "executionNum": 0,
+  "fullyIdle": true,
+  "hookEventName": "Stop",
+  "lastUserInput": "Run the shell command: whoami . Then reply with the single word done.",
+  "modelName": "gemini-4-carbon-high",
+  "rootConversationId": "1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "terminationReason": "NO_TOOL_CALL",
+  "transcriptPath": "C:\\Users\\me\\.gemini\\antigravity-cli\\brain\\1f43f9ff-e1c3-4ad1-a451-420a809ac999\\.system_generated\\logs\\transcript_full.jsonl",
+  "workspacePaths": [
+    "C:\\work\\demo"
+  ]
+}

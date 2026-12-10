@@ -1,0 +1,9 @@
+{
+  "session_id": "codex-sess-99",
+  "cwd": "/Users/dev/workspace/servico-pagamentos",
+  "hook_event_name": "PermissionRequest",
+  "tool_name": "shell",
+  "tool_input": {
+    "command": "curl -H \"Authorization: Bearer sk-live1234567890\" https://api.local/test"
+  }
+}

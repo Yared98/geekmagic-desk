@@ -1,0 +1,13 @@
+{
+  "hook": "tool.execute.before",
+  "input": {
+    "tool": "bash",
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web"
+  },
+  "output": {
+    "args": {
+      "command": "pnpm test"
+    }
+  }
+}

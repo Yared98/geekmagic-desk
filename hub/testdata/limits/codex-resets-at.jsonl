@@ -1,0 +1,6 @@
+{"timestamp":"2026-12-03T10:00:00.000Z","type":"session_meta","payload":{"id":"sessao-exemplo-1","cwd":"/exemplo"}}
+{"timestamp":"2026-12-03T10:01:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary":{"used_percent":5.0,"window_minutes":300,"resets_at":1796274000},"secondary":{"used_percent":20.0,"window_minutes":10080,"resets_at":1796700000}}}}
+{"timestamp":"2026-12-03T10:05:00.000Z","type":"event_msg","payload":{"type":"agent_message","message":"ok"}}
+linha que nao e JSON
+{"timestamp":"2026-12-03T10:06:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1200}},"rate_limits":{"primary":{"used_percent":12.0,"window_minutes":300,"resets_at":1796274000},"secondary":{"used_percent":34.5,"window_minutes":10080,"resets_at":1796700000}}}}
+{"timestamp":"2026-12-03T10:07:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":null}}

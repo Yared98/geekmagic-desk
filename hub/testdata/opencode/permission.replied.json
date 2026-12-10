@@ -1,0 +1,7 @@
+{
+  "type": "permission.replied",
+  "properties": {
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web"
+  }
+}

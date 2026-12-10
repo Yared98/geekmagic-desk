@@ -1,0 +1,10 @@
+{
+  "session_id": "claude-sess-001",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "npm run lint"
+  },
+  "error": "Exit code 1"
+}

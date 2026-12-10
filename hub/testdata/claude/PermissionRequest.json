@@ -1,0 +1,9 @@
+{
+  "session_id": "claude-sess-001",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "PermissionRequest",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "git status"
+  }
+}

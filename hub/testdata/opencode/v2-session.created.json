@@ -1,0 +1,16 @@
+{
+  "id": "evt_v2_0001",
+  "created": 1796352007260,
+  "type": "session.created",
+  "durable": true,
+  "location": { "directory": "C:\\Users\\dev\\code\\painel-web" },
+  "data": {
+    "sessionID": "ses_v2_abc",
+    "projectID": "global",
+    "location": { "directory": "C:\\Users\\dev\\code\\painel-web" },
+    "subpath": "",
+    "slug": "quiet-river",
+    "model": { "id": "some-model", "providerID": "opencode" },
+    "version": "2.1.0"
+  }
+}

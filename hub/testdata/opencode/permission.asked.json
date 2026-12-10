@@ -1,0 +1,12 @@
+{
+  "type": "permission.asked",
+  "properties": {
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web",
+    "permission": "bash",
+    "patterns": [
+      "rm -rf dist",
+      "rm -rf coverage"
+    ]
+  }
+}

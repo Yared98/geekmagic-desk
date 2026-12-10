@@ -1,0 +1,6 @@
+{
+  "session_id": "codex-sess-99",
+  "cwd": "/Users/dev/workspace/servico-pagamentos",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "Corrija o webhook"
+}

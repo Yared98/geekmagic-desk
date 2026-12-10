@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-03T11:00:00.000Z","type":"session_meta","payload":{"id":"sessao-exemplo-2","cwd":"/exemplo"}}
+{"timestamp":"2026-12-03T11:00:30.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary":{"used_percent":40,"window_minutes":300,"resets_in_seconds":9000},"secondary":{"used_percent":null,"window_minutes":10080,"resets_in_seconds":400000}}}}

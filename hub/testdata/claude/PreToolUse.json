@@ -1,0 +1,11 @@
+{
+  "session_id": "claude-sess-001",
+  "transcript_path": "/home/dev/.claude/projects/minha-api/transcript.jsonl",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "npm test",
+    "description": "Executa testes"
+  }
+}

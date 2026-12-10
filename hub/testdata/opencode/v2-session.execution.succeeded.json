@@ -1,0 +1,7 @@
+{
+  "id": "evt_v2_0003",
+  "created": 1796352009000,
+  "type": "session.execution.succeeded",
+  "durable": true,
+  "data": { "sessionID": "ses_v2_abc" }
+}

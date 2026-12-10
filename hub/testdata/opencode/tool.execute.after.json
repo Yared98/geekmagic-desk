@@ -1,0 +1,14 @@
+{
+  "hook": "tool.execute.after",
+  "input": {
+    "tool": "bash",
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web",
+    "args": {
+      "command": "pnpm test"
+    }
+  },
+  "output": {
+    "output": "saída bruta de ferramenta que nunca deve sair"
+  }
+}

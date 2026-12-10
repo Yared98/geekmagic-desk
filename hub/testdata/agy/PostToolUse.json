@@ -1,0 +1,25 @@
+{
+  "artifactDirectoryPath": "C:\\Users\\me\\.gemini\\antigravity-cli\\brain\\1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "conversationId": "1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "cwd": "C:\\work\\demo",
+  "error": "",
+  "hookEventName": "PostToolUse",
+  "lastUserInput": "Run the shell command: whoami . Then reply with the single word done.",
+  "modelName": "gemini-4-carbon-high",
+  "result": "Created At: 2026-12-03T22:44:24-03:00\nCompleted At: 2026-12-03T22:44:31-03:00\nCommand exited with code 1.\n\nNo output fro",
+  "rootConversationId": "1f43f9ff-e1c3-4ad1-a451-420a809ac999",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "CommandLine": "whoami",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "Current user check"
+    },
+    "id": "call_11054738578160151401",
+    "name": "run_command"
+  },
+  "transcriptPath": "C:\\Users\\me\\.gemini\\antigravity-cli\\brain\\1f43f9ff-e1c3-4ad1-a451-420a809ac999\\.system_generated\\logs\\transcript_full.jsonl",
+  "workspacePaths": [
+    "C:\\work\\demo"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "session.deleted",
+  "properties": {
+    "info": {
+      "id": "oc-sess-77",
+      "directory": "/home/dev/code/painel-web"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "afterFileEdit",
+  "conversation_id": "conv-7f3a9c10-aaaa-bbbb-cccc-1234567890ab",
+  "session_id": "sess-ignored-when-conversation-present",
+  "user_email": "dev@empresa.com",
+  "workspace_roots": ["C:\\Users\\dev\\empresa\\notebook-app-interno"],
+  "file_path": "C:\\Users\\dev\\empresa\\notebook-app-interno\\src\\main.ts",
+  "edits": [{"old_string": "a", "new_string": "b"}],
+  "content": "conteudo inteiro do arquivo"
+}

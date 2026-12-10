@@ -1,0 +1,44 @@
+[
+  {
+    "id": "msg_oc1",
+    "session_id": "ses_1",
+    "type": "assistant",
+    "time_created": 1796392800000,
+    "data": {
+      "model": { "id": "gpt-6-luna", "providerID": "opencode-go" },
+      "time": { "created": 1796392800000 },
+      "tokens": { "input": 4000, "output": 300, "reasoning": 50, "cache": { "read": 12000, "write": 0 } },
+      "text": "[texto sintetico]"
+    }
+  },
+  {
+    "id": "msg_oc2",
+    "session_id": "ses_2",
+    "type": "assistant",
+    "time_created": 1796396400000,
+    "data": {
+      "model": { "id": "claude-haiku-5-5", "providerID": "opencode-go" },
+      "time": { "created": 1796396400000 },
+      "tokens": { "input": 800, "output": 120, "reasoning": 0, "cache": { "read": 0, "write": 900 } },
+      "text": "[texto sintetico]"
+    }
+  },
+  {
+    "id": "msg_oc3",
+    "session_id": "ses_1",
+    "type": "user",
+    "time_created": 1796392860000,
+    "data": { "text": "[texto sintetico]" }
+  },
+  {
+    "id": "msg_oc4",
+    "session_id": "ses_3",
+    "type": "assistant",
+    "time_created": 1796323200000,
+    "data": {
+      "model": { "id": "gpt-6-luna", "providerID": "opencode-go" },
+      "tokens": { "input": 999999, "output": 999999, "reasoning": 0, "cache": { "read": 0, "write": 0 } },
+      "text": "[texto sintetico]"
+    }
+  }
+]

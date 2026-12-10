@@ -1,0 +1,7 @@
+{
+  "session_id": "claude-sess-001",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "Notification",
+  "notification_type": "permission_prompt",
+  "message": "Claude needs your permission to use Bash"
+}

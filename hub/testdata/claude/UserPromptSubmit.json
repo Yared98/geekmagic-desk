@@ -1,0 +1,7 @@
+{
+  "session_id": "claude-sess-001",
+  "transcript_path": "/home/dev/.claude/projects/minha-api/transcript.jsonl",
+  "cwd": "/home/dev/projetos/minha-api",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "Refatore a rota de login com a chave sk-secretprompt1234567890"
+}

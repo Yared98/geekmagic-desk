@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ],
+    "beforeSubmitPrompt": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ],
+    "postToolUse": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ],
+    "postToolUseFailure": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ],
+    "stop": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ],
+    "sessionEnd": [
+      { "command": "powershell -NoProfile -File \"C:\\Users\\SEU_USUARIO\\.cursor\\desk-grok-hook.ps1\"", "timeout": 5 }
+    ]
+  }
+}

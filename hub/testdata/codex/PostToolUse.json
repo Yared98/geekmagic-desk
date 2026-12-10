@@ -1,0 +1,10 @@
+{
+  "session_id": "codex-sess-99",
+  "cwd": "/Users/dev/workspace/servico-pagamentos",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "shell",
+  "tool_input": {
+    "command": "cargo test"
+  },
+  "tool_response": "test result: ok. 18 passed"
+}

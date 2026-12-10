@@ -1,0 +1,13 @@
+{
+  "type": "session.error",
+  "properties": {
+    "sessionID": "oc-sess-77",
+    "directory": "/home/dev/code/painel-web",
+    "error": {
+      "name": "APIError",
+      "data": {
+        "message": "Falha de autenticação key=segredo999"
+      }
+    }
+  }
+}

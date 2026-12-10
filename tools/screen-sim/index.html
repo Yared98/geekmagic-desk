@@ -1,0 +1,1657 @@
+<title>Bancada de telas desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@400;600&family=Silkscreen&family=VT323&display=swap">
+<style>
+/* Layout: bancada escura; aparelho à esquerda, editor e referências à direita.
+   Visual único e escuro de propósito: a página imita a bancada onde o aparelho fica. */
+:root {
+  color-scheme: dark;
+  --bench: #121016;
+  --bench-2: #1a1620;
+  --edge: #2d2636;
+  --ink: #f3ecdf;
+  --ink-dim: #b9ae9c;
+  --muted: #8a7f96;
+  --amber: #ffd23f;
+  --coral: #ff5247;
+  --mint: #8fe574;
+  --f-display: "Silkscreen", "DM Mono", ui-monospace, monospace;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+body {
+  background: var(--bench);
+  color: var(--ink);
+  font-family: var(--f-body);
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 28px;
+}
+header { display: grid; gap: 6px; }
+h1 {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(22px, 3.2vw, 30px);
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-wrap: balance;
+}
+.sub { color: var(--ink-dim); margin: 0; max-width: 68ch; }
+.spec { font-family: var(--f-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+
+/* O aparelho: cubo com tela quadrada */
+.device-col { display: grid; gap: 14px; justify-items: center; }
+.device {
+  background: linear-gradient(160deg, #26212c, #17141b);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 22px 22px 34px;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+  max-width: 100%;
+  position: relative;
+}
+.device::after {
+  content: "SMALLTV ULTRA";
+  position: absolute; left: 0; right: 0; bottom: 10px;
+  text-align: center;
+  font-family: var(--f-display); font-size: 9px; letter-spacing: 0.2em;
+  color: #4a4152;
+}
+.screen-frame {
+  position: relative;
+  background: #000;
+  padding: 6px;
+  border-radius: 4px;
+  max-width: 100%;
+}
+canvas#screen {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: var(--screen-px, 480px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  cursor: crosshair;
+}
+.readout {
+  font-family: var(--f-mono); font-size: 13px; color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+  display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 20px;
+}
+.readout b { color: var(--ink); font-weight: 500; }
+.swatch-inline { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; border: 1px solid var(--edge); margin-right: 4px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.seg button, .chip, .btn {
+  font: 500 12px var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  background: var(--bench-2);
+  border: 0;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--edge); }
+.seg button[aria-pressed="true"] { color: #000; background: var(--amber); }
+.chip { border: 1px solid var(--edge); border-radius: 8px; }
+.chip[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* Coluna do editor */
+.editor-col { display: grid; gap: 14px; min-width: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab {
+  font: 400 12px var(--f-display);
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 6px 12px 5px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.tab .tag { font: 500 10px var(--f-mono); letter-spacing: 0.06em; padding: 1px 6px; border-radius: 4px; }
+.tag.ref { color: var(--muted); border: 1px solid var(--edge); }
+.tag.new { color: #000; background: var(--mint); }
+.tab[aria-selected="true"] { color: var(--ink); border-color: var(--ink); background: var(--bench-2); }
+.about { margin: 0; color: var(--ink-dim); font-size: 14px; max-width: 70ch; }
+
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.code-head .label { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.code-head .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--edge); border-radius: 8px; }
+.btn:hover, .chip:hover, .tab:hover { color: var(--ink); }
+textarea#code {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 360px;
+  resize: vertical;
+  font: 13px/1.55 var(--f-mono);
+  color: var(--ink);
+  background: #0c0a0f;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 14px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.status { display: grid; gap: 6px; font-family: var(--f-mono); font-size: 12.5px; }
+.status .ok { color: var(--mint); }
+.status .warn { color: var(--amber); }
+.status .err { color: var(--coral); white-space: pre-wrap; }
+
+/* Referências */
+.refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+.panel { border-top: 1px solid var(--edge); padding-top: 14px; display: grid; gap: 12px; min-width: 0; }
+.panel h2 { font: 400 13px var(--f-display); letter-spacing: 0.08em; margin: 0; color: var(--ink-dim); }
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sw { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; padding: 6px; border-radius: 8px; background: transparent; border: 1px solid transparent; cursor: pointer; color: inherit; text-align: left; font: inherit; }
+.sw:hover { border-color: var(--edge); }
+.sw i { width: 28px; height: 28px; border-radius: 5px; border: 1px solid var(--edge); }
+.sw span { display: grid; line-height: 1.25; min-width: 0; }
+.sw b { font: 500 12px var(--f-mono); }
+.sw small { font: 11px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fonts { display: grid; gap: 10px; }
+.fontrow { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: baseline; border-bottom: 1px dashed var(--edge); padding-bottom: 8px; min-width: 0; }
+.fontrow code { font: 12px var(--f-mono); color: var(--muted); cursor: pointer; }
+.fontrow .sample { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); min-width: 0; }
+.api { font: 12.5px/1.6 var(--f-mono); color: var(--ink-dim); margin: 0; overflow-x: auto; background: #0c0a0f; border: 1px solid var(--edge); border-radius: 10px; padding: 12px 14px; }
+.api em { color: var(--amber); font-style: normal; }
+.rules { margin: 0; padding-left: 18px; color: var(--ink-dim); font-size: 14px; display: grid; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="spec">GeekMagic SmallTV-Ultra · ST7789 240×240 · RGB565</span>
+    <h1>Bancada de telas</h1>
+    <p class="sub">Desenhe e compare telas do desk antes de virar firmware. O quadro usa a resolução real, a paleta do <code>theme.h</code> convertida em RGB565 e as mesmas fontes do aparelho; o código ao lado redesenha a cada tecla.</p>
+  </header>
+
+  <section class="bench">
+    <div class="device-col">
+      <div class="device">
+        <div class="screen-frame"><canvas id="screen" width="240" height="240" aria-label="Prévia da tela do aparelho"></canvas></div>
+      </div>
+      <div class="readout" id="readout" aria-live="polite">Passe o mouse sobre a tela para ver x, y e a cor</div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Zoom">
+          <button id="z1" type="button" data-z="1" aria-pressed="false">1×</button>
+          <button id="z2" type="button" data-z="2" aria-pressed="true">2×</button>
+          <button id="z3" type="button" data-z="3" aria-pressed="false">3×</button>
+        </div>
+        <button id="tg-grid" class="chip" type="button" aria-pressed="false">Grade 8 px</button>
+        <button id="tg-guides" class="chip" type="button" aria-pressed="true">Guias</button>
+      </div>
+    </div>
+
+    <div class="editor-col">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <p class="about" id="about"></p>
+      <div class="code-head">
+        <span class="label">Código da tela</span>
+        <div class="actions">
+          <button id="b-copy" class="btn" type="button">Copiar código</button>
+          <button id="b-reset" class="btn" type="button">Restaurar exemplo</button>
+        </div>
+      </div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código da tela"></textarea>
+      <div class="status" id="status"></div>
+    </div>
+  </section>
+
+  <section class="refs">
+    <div class="panel">
+      <h2>PALETA (theme.h)</h2>
+      <div class="palette" id="palette"></div>
+    </div>
+    <div class="panel">
+      <h2>FONTES NO APARELHO</h2>
+      <div class="fonts" id="fonts"></div>
+    </div>
+    <div class="panel">
+      <h2>FUNÇÕES DO CÓDIGO</h2>
+<pre class="api"><em>clear</em>()                         fundo BG
+<em>statusBar</em>(titulo, meta, cor)     barra de 22 px + linha
+<em>fillRect</em>(x, y, w, h, cor)
+<em>hline</em>(x, y, w, cor)  <em>vline</em>(x, y, h, cor)
+<em>text</em>(s, x, y, { font, color, datum })
+  datum: TL TC TR ML MC MR BL BC BR
+<em>textWidth</em>(s, font)
+<em>bar</em>(x, y, w, h, pct, cor, fundo?)
+<em>pixelBar</em>(x, y, w, h, pct, cor)  9 segmentos
+<em>hgrad</em>(x, y, w, h, corA, corB)     degradê 565
+<em>dot</em>(x, y, lado, cor)
+<em>strip</em>(cor, pct?)                faixa de y = 230
+Cores: C.BG C.PANEL C.PANEL2 C.LINE C.INK
+C.INK_DIM C.MUTED C.CORAL C.AMBER C.MINT
+C.SKY C.LILAC</pre>
+    </div>
+    <div class="panel">
+      <h2>REGRAS DO APARELHO</h2>
+      <ul class="rules">
+        <li>Texto só ASCII, mais <code>°</code> e <code>·</code>. Outros caracteres somem na tela (o simulador avisa).</li>
+        <li>A faixa de y = 230 a 232 é do indicador de atenção e progresso. O resto da tela vai até y = 228.</li>
+        <li>Uma cor de destaque por tela. Fundo preto puro: o roxo-escuro do design sai ciano-acinzentado no painel.</li>
+        <li>Sem imagem de tela inteira (cerca de 30 KB de RAM livre). Retângulos, barras e texto são baratos.</li>
+        <li>Troca de tela é corte seco. Atualizações repintam só a região que mudou.</li>
+        <li>O painel real puxa as cores: confira sempre com uma foto do aparelho.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= Telas de exemplo ======================= -->
+<script type="text/plain" id="scr-quotas" data-name="Quotas" data-tag="new" data-about="Uma linha por fonte de cota, no estilo do Forecast, com um ícone 16x16 (desenhado em 2x) por fonte na cor da IA. A linha com menos folga na janela de 5 h fica em destaque. Os ícones são os mesmos bitmaps do firmware (src/ui/quota_icons.cpp).">// Quotas: uma linha por fonte, com ícone (dados de exemplo)
+const ICONS = {
+  spark: [ // Claude: asterisco de 8 raios
+    "................",
+    ".......##.......",
+    ".......##.......",
+    "..##...##...##..",
+    "...##..##..##...",
+    "....##.##.##....",
+    ".....######.....",
+    ".##############.",
+    ".##############.",
+    ".....######.....",
+    "....##.##.##....",
+    "...##..##..##...",
+    "..##...##...##..",
+    ".......##.......",
+    ".......##.......",
+    "................",
+  ],
+  term: [ // Codex: terminal com >_
+    "................",
+    "................",
+    ".##############.",
+    ".##############.",
+    ".#............#.",
+    ".#.#..........#.",
+    ".#..#.........#.",
+    ".#...#........#.",
+    ".#..#.........#.",
+    ".#.#...#####..#.",
+    ".#............#.",
+    ".#............#.",
+    ".##############.",
+    "................",
+    "................",
+    "................",
+  ],
+  sparkle: [ // agy Gemini: brilho de 4 pontas
+    ".......#........",
+    ".......#........",
+    ".......#........",
+    "......###.......",
+    "......###.......",
+    ".....#####......",
+    "....#######.....",
+    "###############.",
+    "....#######.....",
+    ".....#####......",
+    "......###.......",
+    "......###.......",
+    ".......#........",
+    ".......#........",
+    ".......#........",
+    "................",
+  ],
+  bot: [ // agy Claude/GPT: robozinho
+    ".......##.......",
+    ".......##.......",
+    "...##########...",
+    "..#..........#..",
+    "..#..##..##..#..",
+    "..#..##..##..#..",
+    "..#..........#..",
+    "..#...####...#..",
+    "..#..........#..",
+    "...##########...",
+    ".....#....#.....",
+    "...##########...",
+    "..#..........#..",
+    "..#..........#..",
+    "................",
+    "................",
+  ],
+};
+
+const rows = [
+  // rótulo,       ícone,     cor,     5h, reset 5h, semana, velho?
+  ["CLAUDE",       "spark",   C.CORAL, 39, "2H10M", 35, false],
+  ["CODEX",        "term",    C.SKY,   82, "4H02M", 61, false],
+  ["AGY GEMINI",   "sparkle", C.LILAC,  1, "1H37M", 40, false],
+  ["AGY CL/GPT",   "bot",     C.MINT,  56, "3H58M", 49, true ],
+];
+
+clear();
+statusBar("Quotas", "4 SOURCES", C.AMBER);
+
+const tight = rows.reduce((m, r, i) => r[3] < rows[m][3] ? i : m, 0);
+const colorFor = (left) => left > 50 ? C.SKY : left >= 20 ? C.AMBER : C.CORAL;
+
+rows.forEach(([label, ic, tint, five, reset, week, stale], i) => {
+  const y = 32 + i * 48, hi = i === tight;
+  const bg = hi ? C.PANEL : C.BG;
+  fillRect(0, y, 240, 44, bg);
+  fillRect(0, y, 2, 44, hi ? C.CORAL : C.LINE);
+
+  icon16(ICONS[ic], 8, y + 6, stale ? C.INK_DIM : tint, 2);
+
+  text(label, 48, y + 3, { font: "Silkscreen-12", color: stale ? C.INK_DIM : C.INK });
+  text(stale ? "STALE" : "5H " + reset, 230, y + 4,
+       { font: "DMMono-11", color: stale ? C.AMBER : C.MUTED, datum: "TR" });
+
+  [["5H", five, y + 22], ["WK", week, y + 33]].forEach(([tag, left, by]) => {
+    text(tag, 48, by - 2, { font: "DMMono-11", color: C.MUTED });
+    pixelBar(68, by, 126, 5, left, stale ? C.INK_DIM : colorFor(left));
+    text(left + "%", 230, by - 3, { font: "DMMono-11", color: C.INK, datum: "TR" });
+  });
+});
+strip(C.AMBER, 40);
+</script>
+
+<script type="text/plain" id="scr-workers" data-name="Workers" data-tag="new" data-about="Tarefas delegadas (agy, agy2, opencode), lidas dos logs pelo Hub: estado, conta e tempo. Canal ch_workers.cpp, dados de POST /api/desk/workers. Até 4 linhas; mais que isso pagina a cada 5 s.">// Workers: tarefas delegadas (dados de exemplo)
+const jobs = [
+  // tarefa,       conta,   estado,  tempo
+  ["fase3-fw",     "agy",   "run",   "18m"],
+  ["fase3-hub",    "agy2",  "run",   "17m"],
+  ["ingest-grok",  "agy",   "ok",    "41m"],
+  ["fw5",          "agy",   "fail",  "33m"],
+];
+const look = {
+  run:  [C.SKY,   "RUNNING"],
+  ok:   [C.MINT,  "DONE"],
+  fail: [C.CORAL, "FAILED"],
+};
+
+clear();
+statusBar("Workers", "2 RUNNING", C.SKY);
+
+jobs.forEach(([name, acct, st, t], i) => {
+  const y = 30 + i * 49;
+  const [col, word] = look[st];
+  fillRect(0, y, 240, 45, C.BG);
+  dot(12, y + 8, 6, col);
+  text(name, 26, y + 4, { font: "Silkscreen-16", color: C.INK });
+  text(word, 26, y + 24, { font: "DMMono-11", color: col });
+  text(acct + " · " + t, 228, y + 24, { font: "DMMono-11", color: C.MUTED, datum: "TR" });
+  if (i < jobs.length - 1) hline(12, y + 44, 216, C.LINE);
+});
+strip(C.SKY, 65);
+</script>
+
+<script type="text/plain" id="scr-spend" data-name="Gasto do dia" data-tag="new" data-about="Tokens novos de hoje por IA (entrada + saída + cache gravado; leitura de cache à parte), lidos dos registros locais pelo Hub. Sem preço: só volume. Canal ch_spend.cpp, dados de POST /api/desk/spend.">// Gasto do dia: tokens de hoje (dados de exemplo)
+// por fonte: nome, in, out, cache_r, sessões, cor
+// (o total soma in + out; no aparelho entra também o cache gravado)
+const src = [
+  ["CLAUDE",   812000, 164000, 48200000, 9, C.CORAL],
+  ["AGY",      402000,  51000,        0, 4, C.SKY],
+  ["OPENCODE",  88000,  12000,  1300000, 1, C.MINT],
+];
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
+const total = src.reduce((a, s) => a + s[1] + s[2], 0);
+const cache = src.reduce((a, s) => a + s[3], 0);
+const sess  = src.reduce((a, s) => a + s[4], 0);
+
+clear();
+statusBar("Today", "TOKENS", C.CORAL);
+
+text(fmt(total), 120, 70, { font: "VT323-86", color: C.INK, datum: "MC" });
+text("NEW TOKENS · " + sess + " SESSIONS", 120, 112, { font: "DMMono-11", color: C.MUTED, datum: "MC" });
+
+// barra empilhada (in+out por fonte)
+let x = 16;
+src.forEach((s, i) => {
+  const w = i === src.length - 1 ? 224 - x : Math.round((s[1] + s[2]) / total * 208);
+  fillRect(x, 128, w, 8, s[5]); x += w;
+});
+
+src.forEach(([name, tin, tout, , n, c], i) => {
+  const y = 148 + i * 22;
+  dot(16, y + 3, 6, c);
+  text(name, 30, y, { font: "Silkscreen-12", color: C.INK_DIM });
+  text(fmt(tin + tout), 224, y, { font: "DMMono-11", color: C.INK, datum: "TR" });
+});
+text("CACHE READ " + fmt(cache), 120, 218, { font: "DMMono-11", color: C.MUTED, datum: "MC" });
+strip(C.CORAL, 20);
+</script>
+
+<script type="text/plain" id="scr-pc" data-name="PC" data-tag="new" data-about="CPU, memória e GPU do PC, enviados pelo Hub a cada 15 s. Canal ch_pc.cpp, dados de POST /api/desk/pc. Sem GPU, as linhas de GPU somem.">// PC (dados de exemplo)
+const pc = { cpu: 28, mem: [29.8, 63.2], gpu: { util: 41, vram: [2.4, 12], temp: 42 } };
+const colorFor = (p) => p >= 85 ? C.CORAL : p >= 60 ? C.AMBER : C.MINT;
+
+clear();
+statusBar("PC", pc.gpu ? "GPU " + pc.gpu.temp + "°C" : "", C.MINT);
+
+text("CPU", 120, 34, { font: "Silkscreen-12", color: C.MUTED, datum: "TC" });
+text(pc.cpu + "%", 120, 84, { font: "VT323-86", color: C.INK, datum: "MC" });
+
+const rows = [
+  ["MEM",  pc.mem[0] / pc.mem[1] * 100, pc.mem[0].toFixed(1) + "/" + Math.round(pc.mem[1]) + "G"],
+];
+if (pc.gpu) {
+  rows.push(["GPU",  pc.gpu.util, pc.gpu.util + "%"]);
+  rows.push(["VRAM", pc.gpu.vram[0] / pc.gpu.vram[1] * 100, pc.gpu.vram[0].toFixed(1) + "/" + Math.round(pc.gpu.vram[1]) + "G"]);
+}
+rows.forEach(([label, pct, val], i) => {
+  const y = 134 + i * 30;
+  text(label, 16, y, { font: "Silkscreen-12", color: C.INK_DIM });
+  text(val, 224, y, { font: "DMMono-11", color: C.INK, datum: "TR" });
+  pixelBar(16, y + 16, 208, 6, pct, colorFor(pct));
+});
+strip(C.MINT, 60);
+</script>
+
+<script type="text/plain" id="scr-agenda" data-name="Agenda" data-tag="new" data-about="Próxima reunião nas próximas 24 h, do link .ics configurado no Hub. Canal ch_agenda.cpp, dados de POST /api/desk/agenda. No modo reunião o título vira MEETING.">// Agenda (dados de exemplo). Troque ongoing para ver o estado "agora".
+const ev = { title: "Daily do time", start: "10:00", end: "10:30", inMin: 15, ongoing: false, endsInMin: 12 };
+const meeting = false;   // modo reunião esconde o título
+
+clear();
+statusBar("Agenda", ev.ongoing ? "NOW" : "NEXT", ev.ongoing ? C.CORAL : C.LILAC);
+
+const title = meeting ? "MEETING" : ev.title.toUpperCase();
+text(title, 120, 44, { font: "Silkscreen-16", color: C.INK, datum: "TC" });
+text(ev.start + " - " + ev.end, 120, 68, { font: "DMMono-11", color: C.MUTED, datum: "TC" });
+
+if (ev.ongoing) {
+  text("NOW", 120, 128, { font: "VT323-86", color: C.CORAL, datum: "MC" });
+  text("ENDS IN " + ev.endsInMin + "M", 120, 176, { font: "Silkscreen-12", color: C.INK_DIM, datum: "MC" });
+} else {
+  const big = ev.inMin >= 60 ? Math.floor(ev.inMin / 60) + "H" + String(ev.inMin % 60).padStart(2, "0") : ev.inMin + "M";
+  text("IN", 120, 98, { font: "Silkscreen-12", color: C.MUTED, datum: "MC" });
+  text(big, 120, 140, { font: "VT323-86", color: ev.inMin <= 5 ? C.AMBER : C.INK, datum: "MC" });
+}
+// régua das próximas 2 h com a reunião marcada
+fillRect(16, 204, 208, 4, C.PANEL2);
+const x0 = 16 + Math.round(Math.min(ev.inMin, 120) / 120 * 208);
+fillRect(x0, 200, Math.max(4, Math.round(30 / 120 * 208)), 12, ev.ongoing ? C.CORAL : C.LILAC);
+text("NOW", 16, 216, { font: "DMMono-11", color: C.MUTED });
+text("+2H", 224, 216, { font: "DMMono-11", color: C.MUTED, datum: "TR" });
+strip(C.LILAC, 30);
+</script>
+
+<script type="text/plain" id="scr-market" data-name="Market" data-tag="new" data-about="Cotações escolhidas na aba Screen (até 6: ações da B3, moedas, cripto, ações dos EUA). O Hub busca os preços e envia a cada 5 min; POST /api/desk/market. Canal ch_market.cpp. Com 4 a 6 itens as linhas ficam menores; sem preço aparece --.">// Market (dados de exemplo). Troque itens para ver 3 ou 6 linhas.
+const quotes = [
+  { s: "PETR4",  p: "R$41,39", c: 0.28,  cs: "+0,3%" },
+  { s: "USD",    p: "R$5,6757", c: 0.28, cs: "+0,3%" },
+  { s: "BTC",    p: "R$512,0K", c: -5.3, cs: "-5,3%" },
+];
+const ageMin = 5;   // idade do último envio do Hub, em minutos
+
+clear();
+text("MARKET", 12, 8, { font: "Silkscreen-12", color: C.MUTED, datum: "TL" });
+text(ageMin > 60 ? "STALE " + Math.floor(ageMin / 60) + "H" : ageMin + "M AGO", 228, 8,
+     { font: "DMMono-11", color: ageMin > 60 ? C.AMBER : C.MUTED, datum: "TR" });
+
+const n = quotes.length;
+const rowH = n <= 3 ? 64 : 32;
+quotes.forEach((q, i) => {
+  const y0 = 30 + i * rowH, yc = y0 + rowH / 2;
+  const has = q.p !== "";
+  const col = q.c >= 0.05 ? C.MINT : q.c <= -0.05 ? C.CORAL : C.MUTED;
+  if (n <= 3) {
+    // Linha alta: rótulo e variação em cima, preço grande embaixo à esquerda.
+    text(q.s, 12, y0 + 6, { font: "Silkscreen-12", color: C.INK, datum: "TL" });
+    if (has) text(q.cs, 228, y0 + 6, { font: "DMMono-11", color: col, datum: "TR" });
+    text(has ? q.p : "--", 12, y0 + 20, { font: "VT323-44", color: has ? C.INK : C.MUTED, datum: "TL" });
+  } else {
+    text(q.s, 12, yc, { font: "Silkscreen-12", color: C.INK, datum: "ML" });
+    text(has ? q.p : "--", 178, yc, { font: "VT323-32", color: has ? C.INK : C.MUTED, datum: "MR" });
+    if (has) text(q.cs, 228, yc, { font: "DMMono-11", color: col, datum: "MR" });
+  }
+  if (i < n - 1) hline(12, y0 + rowH - 1, 216, C.LINE);
+});
+strip(C.MUTED, 60);
+</script>
+
+<script type="text/plain" id="scr-pet" data-name="Pet" data-tag="new" data-about="Pet da fase 6: aparece depois de alguns minutos sem atividade dos agentes, com a hora e as cotas numa plaquinha. Sprite 32x32 de 4 cores desenhado em 3x, gerado a partir deste código para data/pet/pet.bin (tools/genpet.py). Troque mood para idle, blink, tired ou sleep.">// Pet: quadros 32x32 ("." fundo, "o" sombra, "b" corpo, "w" claro)
+const FRAMES = {
+  idle: [
+    "................................",
+    "................................",
+    ".......bb..............bb.......",
+    ".......bb..............bb.......",
+    "........o..............o........",
+    ".........o............o.........",
+    ".........o............o.........",
+    "..........o..........o..........",
+    "..........o..oooooo..o..........",
+    "..........ooobbbbbbooo..........",
+    "........oobbbbbbbbbbbboo........",
+    ".......obbwwbbbbbbbbbbbbo.......",
+    "......obbwbbbbbbbbbbbbbbbo......",
+    ".....obbbwbbbbbbbbbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "....obbbbbwwwbbbbbbwwwbbbbbo....",
+    "....obbbbbwwwbbbbbbwwwbbbbbo....",
+    "....obbbbbwoobbbbbbwoobbbbbo....",
+    "...obbbbbbwoobbbbbbwoobbbbbbo...",
+    "...obbbbbbwoobbbbbbwoobbbbbbo...",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obboobbbbbbbbbbbbbboobbo....",
+    "....obbbbbbbbbobbobbbbbbbbbo....",
+    ".....obbbbbbbbboobbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "......obbbbbbbbbbbbbbbbbbo......",
+    ".......obbbbbbbbbbbbbbbbo.......",
+    "........oobbbbbbbbbbbboo........",
+    "..........ooobbbbbbooo..........",
+    ".............oooooo.............",
+    ".........oooo......oooo.........",
+    "................................",
+  ],
+  blink: [
+    "................................",
+    "................................",
+    ".......bb..............bb.......",
+    ".......bb..............bb.......",
+    "........o..............o........",
+    ".........o............o.........",
+    ".........o............o.........",
+    "..........o..........o..........",
+    "..........o..oooooo..o..........",
+    "..........ooobbbbbbooo..........",
+    "........oobbbbbbbbbbbboo........",
+    ".......obbwwbbbbbbbbbbbbo.......",
+    "......obbwbbbbbbbbbbbbbbbo......",
+    ".....obbbwbbbbbbbbbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "...obbbbbbooobbbbbbooobbbbbbo...",
+    "...obbbbbbbbbbbbbbbbbbbbbbbbo...",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obboobbbbbbbbbbbbbboobbo....",
+    "....obbbbbbbbbobbobbbbbbbbbo....",
+    ".....obbbbbbbbboobbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "......obbbbbbbbbbbbbbbbbbo......",
+    ".......obbbbbbbbbbbbbbbbo.......",
+    "........oobbbbbbbbbbbboo........",
+    "..........ooobbbbbbooo..........",
+    ".............oooooo.............",
+    ".........oooo......oooo.........",
+    "................................",
+  ],
+  tired: [
+    "................................",
+    "................................",
+    ".......bb..............bb.......",
+    ".......bb..............bb.......",
+    "........o..............o........",
+    ".........o............o.........",
+    ".........o............o.........",
+    "..........o..........o..........",
+    "..........o..oooooo..o..........",
+    "..........ooobbbbbbooo....w.....",
+    "........oobbbbbbbbbbbboo.ww.....",
+    ".......obbwwbbbbbbbbbbbbowww....",
+    "......obbwbbbbbbbbbbbbbbbow.....",
+    ".....obbbwbbbbbbbbbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbooobbbbbbooobbbbbo....",
+    "...obbbbbbwwwbbbbbbwwwbbbbbbo...",
+    "...obbbbbbwoobbbbbbwoobbbbbbo...",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obboobbbbbbbbbbbbbboobbo....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    ".....obbbbbbbboooobbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "......obbbbbbbbbbbbbbbbbbo......",
+    ".......obbbbbbbbbbbbbbbbo.......",
+    "........oobbbbbbbbbbbboo........",
+    "..........ooobbbbbbooo..........",
+    ".............oooooo.............",
+    ".........oooo......oooo.........",
+    "................................",
+  ],
+  sleep: [
+    "................................",
+    "................................",
+    ".......bb..............bb.......",
+    ".......bb..............bb.......",
+    "........o..............o........",
+    ".........o............o.........",
+    ".........o............o.........",
+    "..........o..........o..........",
+    "..........o..oooooo..o..........",
+    "..........ooobbbbbbooo..........",
+    "........oobbbbbbbbbbbboo........",
+    ".......obbwwbbbbbbbbbbbbo.......",
+    "......obbwbbbbbbbbbbbbbbbo......",
+    ".....obbbwbbbbbbbbbbbbbbbbo.....",
+    ".....obbbbbbbbbbbbbbbbbbbbo.....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obbbbbobobbbbbbobobbbbbo....",
+    "...obbbbbbooobbbbbbooobbbbbbo...",
+    "...obbbbbbbbbbbbbbbbbbbbbbbbo...",
+    "....obbbbbbbbbbbbbbbbbbbbbbo....",
+    "....obboobbbbbbbbbbbbbboobbo....",
+    "....obbbbbbbbbboobbbbbbbbbbo....",
+    ".....obbbbbbbbobbobbbbbbbbo.....",
+    ".....obbbbbbbbboobbbbbbbbbo.....",
+    "......obbbbbbbbbbbbbbbbbbo......",
+    ".......obbbbbbbbbbbbbbbbo.......",
+    "........oobbbbbbbbbbbboo........",
+    "..........ooobbbbbbooo..........",
+    ".............oooooo.............",
+    ".........oooo......oooo.........",
+    "................................",
+  ],
+};
+
+const DEV = {
+  type1: [
+    ".......oooooooooo...............",
+    "......owwwwwwwwwwo..............",
+    ".....owwwwwwwwwwwwo.............",
+    "....owwwwwwwwwwwwwwo............",
+    "...ooowwwwwwwwwwwwwwo...........",
+    "...ooowwwwwwwwwwwwwwo...........",
+    "..ooooowwwwwwwwwwwwwo...........",
+    "..oooooowwwwwwwwwwwwo...........",
+    "..oooooowwwwwwwwwwwwo...........",
+    "..ooowoowwwoowwwoowwwo..........",
+    "...owwwwwwoowoooowowwo..........",
+    "...oowwwwwoowowoowowwo..........",
+    "..oooowwwwwoowwwoowww...........",
+    ".obboowwwwwwwwwwwwwww...........",
+    ".obbboowwwwwwooooowww...........",
+    "obbbbboowwwwwwowowww............",
+    "obbboobbooowwooooooo............",
+    ".obbbboobbboooooooboo...........",
+    ".oobbbbboobbbboooobbbo..........",
+    "..bbbbbbbbbboobbbobbbbo.........",
+    ".obbbbbbbobbbobbbobbboooooooo...",
+    ".obbbbbbbbobbobbbbbbowwwwwwwwo..",
+    "obbbbbbbbbbbbooobbbbwwwwwwwwwo..",
+    "obbbbbbbbbbbbowwobbowwwwwwwwoo..",
+    "obbbobbbbbbbbowwwobowwwwwwwwo...",
+    "obbbbobbbbbbooooooowwwwwwwwo....",
+    "oobbbbboooooooooooowwwwwwwwo....",
+    ".oobbbbbbbbbbboooooooooooooo....",
+    "..ooooooooooooooooooo...oo......",
+    "..ooooooooooooooooo.............",
+    "..ooooooooooooooooo.............",
+    "...ooooooo..oooooo..............",
+  ],
+  stretch1: [
+    "................................",
+    "............oooooo..............",
+    "..........oowwwwwwoo............",
+    "........oowwwwwwwwwwo...........",
+    ".......oowwwwwwwwwwwwo..........",
+    ".......oowwwwwwwwwwwwwo.........",
+    "......ooowwwwwwwwwwwwwo.........",
+    "......oooowwwwwwwwwwwwwo........",
+    "......ooooowwwwwwwwwwwwo........",
+    "..o...ooooowwwwwwwwwwwwo.ooo....",
+    ".owo..ooooowwwoowwwoowwooowwo...",
+    "owwwoooowooowoowoooowowoowwwo...",
+    "wwwwooowwwwwwoowowoowowooowwo...",
+    "owwobooowwwwwwoowwwoowwobbowo...",
+    "ooobbboowwwwwwwwwwwwwwwbbbbo....",
+    ".obbbbboowwwwwwwooooowwbbbbo....",
+    ".obbbbbooowwwwwwwowowwbbbbo.....",
+    "..obbbbbooooowwwowowoobbbo......",
+    "...bbbbbbbobboooooooobbbo.......",
+    "...obbbbbbbooooooooobbbo........",
+    "....obbbbbbbbbbobbbobbo.........",
+    ".....obbbbbbbbbobbbobbooooooooo.",
+    ".....obbbbbbbbbobbbbbbwwwwwwwwo.",
+    ".....obbbbbbbbbbbbbbbowwwwwwwwo.",
+    "....obbbbbbbbbbbbbbbbowwwwwwwwo.",
+    "....obbbbbbbbbbbooooowwwwwwwwo..",
+    ".....bbbbbbbbbboooowowwwwwwwwo..",
+    ".....ooobbbbbbboooooooooooooo...",
+    "......oooooooooooooooooooooo....",
+    "......oooooooooooooooo..........",
+    "......ooooooooooooooo...........",
+    "......ooooooo..oooooo...........",
+  ],
+  yawn: [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "........oowwwwwoo...............",
+    ".......owwwwwwwwwo.oowo.........",
+    "......owwwwwwwwoowwwoowo........",
+    ".ooo.owwwwwwwwoooooooooo........",
+    "owwooowwwwwwwwowwowowwoo........",
+    "wwowooowwwwwwwwoowwwoobo........",
+    "wwwoooooowowwwwwwwwwwwbo........",
+    "ooobbooooowwwwwwwoooowbo........",
+    ".obbbboooowwwwwwwowwowbo........",
+    ".obbbbbowwwwwwwowooooobo........",
+    "..obbbbowwwwwwwoooooobb.........",
+    "..obbbbboowwwwwoooooobo.........",
+    "...obbbbbooowwwwooooobo.........",
+    "...obbbbbobbboooooobbbo.........",
+    "....obbbbbbobbbbobbbbbo.........",
+    ".....obbbbbbbbbobbbbbbo.........",
+    ".....obbbbbbbbbbbbbobbo.........",
+    "......obbbbbbbbbbbbbbbo.........",
+    ".......bbbbbbbbbbbbbbbo.........",
+    "......obbbbbbbbbbbbbbbo.........",
+    "......obbbbbbbbbbbbbbbo.........",
+    "......obbbbbbbbbbbbbbbo.........",
+    "......oobbbbbbbbbbbbooo.........",
+    ".......oooooooooooooooo.........",
+    ".......ooooooooooooooo..........",
+    ".......ooooooooooooooo..........",
+    ".......ooooooo.ooooooo..........",
+    ".......oooooo...ooooo...........",
+  ],
+  arms: [
+    "................................",
+    "................................",
+    "................................",
+    "............oooooo..............",
+    "..........oowwwwwwwo............",
+    ".........owwwwwwwwwwo...........",
+    "........owwwwwwwwwwwwo..........",
+    ".......oowwwwwwwwwwwwwo.........",
+    ".......ooowwwwwwwwwwwwo.........",
+    "......ooooowwwwwwwwwwwwo........",
+    "......ooooowwwoowwwoowwwo.......",
+    "......oooooowooooooooowwo.......",
+    "......oooooowowwowowwowo........",
+    ".......oowwwwwoowwwoowwo....oo..",
+    "ooo....oowwwwwwwwwwwwwwo..ooooo.",
+    "owoooooboowwwwwwooooowwooobowwo.",
+    "wwwwobooboowwwwwwowowwwobbbbwwo.",
+    "owwobbbbooboowwwwoooooobbbbboo..",
+    ".ooobbbbbbbbboooooooooobbbbbo...",
+    "..oobbbbbbbbobbbboooobbbbboo....",
+    "....obbbbbbbbboooobbbbbbbo......",
+    "......oobbbbbbbbbobbbbbbooooooo.",
+    ".......oobbbbbbbbobbbbbowwwwwwwo",
+    "........bbbbbbbbbobbbbbwwwwwwwwo",
+    ".......obbbbbbbbbbbbbbowwwwwwwoo",
+    ".......obbbbbbbbbbooooowwwwwwwo.",
+    ".......obbbbbbbbbooowowwwwwwwoo.",
+    ".......ooobbbbbbboooooowoooooo..",
+    ".......oooooooooooooooooooooo...",
+    ".......oooooooooooooooo.........",
+    ".......oooooooooooooooo.........",
+    ".......ooooooo..oooooo..........",
+  ],
+  type2: [
+    ".........ooooooooo..............",
+    ".......oowwwwwwwwwoo............",
+    ".......owwwwwwwwwwwwo...........",
+    "......oowwwwwwwwwwwwwo..........",
+    ".....ooowwwwwwwwwwwwwo..........",
+    ".....oooowwwwwwwwwwwwo..........",
+    ".....ooooowwwwwwwwwwwo..........",
+    ".....ooooowwwwwwwwwwwoo.........",
+    ".....oowoowwoowwwoowwwo.........",
+    ".....owwwwwoowoooowowww.........",
+    ".....oowwwwoowowoowowww.........",
+    "....oooowwwwoowwwoowwwo.........",
+    "....bboowwwwwwwwwwwwwwo.........",
+    "...obbboowwwwwooooowww..........",
+    "...obbbbbowwwwwowowww...........",
+    "...obboobbboowwoooooo...........",
+    "...obobbbobbbboooooooo..........",
+    "....oobbbbbooooboobbbbo.........",
+    "....obbbbbbbbboobbobbbbo........",
+    "....obbbbbbbobbobbobboooooooooo.",
+    "....obbbbbbbbboobbbbbowwwwwwwwo.",
+    "....obbbbbbbbbboooobbowwwwwwwwo.",
+    "....obbbbbbbbbbowwobbowwwwwwwwo.",
+    "....obbbbobbbbowwwooowwwwwwwwo..",
+    "....obbbbboooooooowwowwwwwwwwo..",
+    ".....ooobbbbbbboooooowooooooo...",
+    ".....oooooooooooooooooooooooo...",
+    ".....ooooooooooooooooo..........",
+    "......oooooooooooooooo..........",
+    "......ooooooo.ooooooo...........",
+    "......ooooooo..oooooo...........",
+    "......ooooooo..oooooo...........",
+  ],
+  type3: [
+    "................................",
+    ".............ooooo..............",
+    "..........ooowwwwwoo............",
+    ".........oowwwwwwwwwoo..........",
+    "........owwwwwwwwwwwwo..........",
+    ".......oowwwwwwwwwwwwwo.........",
+    ".......ooowwwwwwwwwwwwwo........",
+    "......ooooowwwwwwwwwwwwo........",
+    "......oooooowwwwwwwwwwwo........",
+    "......oooooowwwwwwwwwwwo........",
+    "......ooooowwoowwwoowwwoo.......",
+    "......ooowwwoowoooowowwwo.......",
+    ".......oowwwoowowoowowwwo.......",
+    "......ooowwwwoowwwoowwwo........",
+    ".....obboowwwwwwwwwwwwwo........",
+    "....obbbboowwwwooooowwwo........",
+    "....obbbbbbwwwwwowowwww.........",
+    "....obbooobbboowooooooo.........",
+    ".....oobbbboobbbboooobboo.......",
+    ".....oobbbbbboooobooobbbbo......",
+    ".....obbbbbbbbbboobbobbboooooooo",
+    ".....obbbbbbbobbbobbbbbowwwwwwwo",
+    "....obbbbbbbbbbbbooobbbwwwwwwwwo",
+    "....obbbbbbbbbbbbowwobowwwwwwwwo",
+    "....obbbobbbbbbbowwwooowwwwwwwoo",
+    "....obbbbobbbbbooooowwwwwwwwwwo.",
+    "....oobbbbbboooooooooowwwwwwwo..",
+    ".....oooobbbbbbbbboooooooooooo..",
+    "......ooooooooooooooooo.........",
+    "......oooooooooooooooo..........",
+    "......oooooooo.oooooo...........",
+    "......ooooooo..ooooooo..........",
+  ],
+  tired: [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".....oowwwoo....................",
+    "...owwwwwwwwo...................",
+    "..owwwwwwwwwwo..................",
+    "..owwwwwwwwwwwo.................",
+    ".owwwwwwwwwwwwwo................",
+    ".owwwwwoowwwooww................",
+    ".oooowooooooooow................",
+    ".oooooowwowowwowo...............",
+    ".ooooowoowwwoowwo...............",
+    "..oowwwwwwwwwwww................",
+    ".ooowwwwwooooowwo...............",
+    ".ooooowwwwowowwwo...............",
+    "ooobbooowwwooooobo........owwwwo",
+    "oobboobboooobbbobbo......owwwwwo",
+    ".oobobbboobbobbbbboo.....owwwwwo",
+    ".ooobbbbbbbbbbbbbbboo....wwwwwwo",
+    ".oobbbbbbbbbbbbbbbbbooooowwwwwo.",
+    "..obbbbbbbbbbbbbbbbbooooooooooo.",
+    "..obbbobbbbbbbbbooooo...........",
+    "..bbbbobbbbbbooooooooo..........",
+    "..bbbooobbboooooooooooo.........",
+    "..obbooooboooooooooooooo........",
+    "..owoooooooooooooooooooo........",
+    "..owwwoooooooooooooooooo........",
+    "..owwooo.oooooooooooooo.........",
+    "...oo.o...ooooooooo..o..........",
+    "......o...oo.ooo.oo.............",
+  ],
+  sleep: [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".......................ooo......",
+    "................ooo..ooooooo....",
+    "..............oobbbooooooowwo...",
+    ".........oobbboobboowwooowwwwo..",
+    "........obbbbbbboboowwoowwwwwwo.",
+    ".......oobbbbbbbboowwwwwwwwwwwo.",
+    "......ooobbbbbbbboowwwwwwwwwwwo.",
+    "......ooobbbbbbbbowwwwwwwwwwwwo.",
+    ".....ooooobbobbbbbwwwwwwwwwwwwo.",
+    ".....ooooobbbbbbbbowwwwwoowwwwo.",
+    ".....ooooooobbbbbbooowwwwwwwwwo.",
+    "....oooooooobbbobboowowwwwwwwoo.",
+    "...ooooooooobbbbbboowwowwwwwwwwo",
+    "..ooooooooobobbbbbboooowwwwwwwww",
+    "..ooooooooooobbboooooowwwowwwwwo",
+    "..oooooooooooobbowwoowwwwwwwwwo.",
+    "...oooooooooowwowwwoowwwwwwwwo..",
+    "...oooooooooooooooo.oowwwwwoo...",
+    "......................ooooo.....",
+  ],
+};
+
+const pet = "default";        // default
+const mood = "idle";          // idle | blink | tired (cota < 20%) | sleep (1 h parado)
+const bob = 0;                // 0 ou 2 px: respiração, troca a cada 1 s
+const PETS = {
+  default:     { frames: FRAMES,      pal: { o: 0x69F4, b: C.LILAC, w: C.INK } },
+};
+const activePet = PETS[pet] || PETS.default;
+
+clear();
+// sombra no chão
+fillRect(84, 118, 72, 4, C.PANEL2);
+fillRect(92, 122, 56, 2, C.PANEL);
+sprite(activePet.frames[mood], 72, 12 + bob, activePet.pal, 3);
+if (mood === "sleep") {
+  text("z", 172, 34, { font: "Silkscreen-12", color: C.MUTED });
+  text("Z", 182, 18, { font: "Silkscreen-16", color: C.INK_DIM });
+}
+
+// plaquinha: hora e cotas
+fillRect(30, 136, 180, 78, C.PANEL);
+fillRect(30, 136, 180, 2, C.LILAC);
+vline(60, 214, 6, C.LINE); vline(180, 214, 6, C.LINE);
+text("02:14", 120, 164, { font: "VT323-44", color: C.INK, datum: "MC" });
+const quota = [["CLAUDE", 47, C.CORAL], ["AGY", 0, C.MINT]];
+quota.forEach(([name, left, c], i) => {
+  const x = 44 + i * 84;
+  dot(x, 192, 6, c);
+  text(name, x + 10, 189, { font: "DMMono-11", color: C.MUTED });
+  text(left + "%", x + 70, 189, { font: "DMMono-11", color: left < 20 ? C.CORAL : C.INK, datum: "TR" });
+});
+</script>
+
+<script type="text/plain" id="scr-weather" data-name="Weather" data-tag="ref" data-about="Clima agora (ch_weather.cpp). Com os arquivos de data-local/: temperatura com os números na Agency 80 (o ° segue em VT323), ícone 60x60 ao lado, termômetro e gota 30x30 com sensação e umidade; o vento e o UV ficam embaixo. Sem eles, o desenho atual (VT323-86, pilha de texto à direita e ícone 16x16 na linha da condição). Temperatura negativa usa VT323 (a Agency não tem o sinal de menos).">// Weather agora (dados de exemplo)
+const w = { temp: 18, feels: 17, hum: 62, wind: 12, uv: 6, wmo: 3, cond: "Overcast" };
+const days = [ ["TODAY", "21/14", "Overcast"], ["+1", "23/15", "Rain"], ["+2", "19/12", "Clear"] ];
+const owm = (c) => c === 0 ? "01d" : c === 1 ? "02d" : c === 2 ? "03d" : c === 3 ? "04d"
+  : c === 45 || c === 48 ? "50d" : (c >= 51 && c <= 67) ? "09d" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "13d"
+  : c >= 80 && c <= 82 ? "10d" : c >= 95 ? "11d" : "04d";
+// Quadro do ícone em gm/w e gm/w30 (HomeClock::owmFrame, ICONS em tools/genlocal.py)
+const owmFrame = (c) => ["01d", "02d", "03d", "04d", "09d", "10d", "11d", "13d", "50d"].indexOf(owm(c));
+const CLOUD = [0x0000,0x0000,0x0000,0x07C0,0x0820,0x1010,0x2788,0x4824,0x4004,0x3FF8,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000];
+
+clear();
+statusBar("Weather", "SET 6:42PM", C.SKY);
+const gm = hasFont("AF80") && hasImage("gm/w") && hasImage("gm/th") && w.temp >= 0;
+const t = String(w.temp);
+if (gm) {
+  text(t, 12, 38, { font: "AF80", color: C.INK });
+  const tw = textWidth(t, "AF80");
+  text("°", 12 + tw + 2, 42, { font: "VT323-32", color: C.SKY });
+  image("gm/w", Math.max(100, 12 + tw + 22), 36, owmFrame(w.wmo));
+  // Termômetro e gota 30x30 com valor e rótulo
+  const row = (fr, y, val, lbl) => {
+    image("gm/th", 166, y, fr);
+    text(val, 200, y + 1, { font: "DMMono-14", color: C.INK });
+    text(lbl, 200, y + 18, { font: "DMMono-11", color: C.MUTED });
+  };
+  row(0, 32, w.feels + "°", "feels");
+  row(1, 66, w.hum + "%", "hum");
+  text("wind " + w.wind + "km", 228, 100, { font: "DMMono-11", color: C.MUTED, datum: "TR" });
+  text("uv " + w.uv, 228, 116, { font: "DMMono-11", color: C.AMBER, datum: "TR" });
+  text(w.cond, 12, 116, { font: "PixelifySans-14", color: C.INK_DIM });
+} else {
+  text(t, 12, 32, { font: "VT323-86", color: C.INK });
+  text("°", 12 + textWidth(t, "VT323-86") + 2, 42, { font: "VT323-32", color: C.SKY });
+  [["feels " + w.feels + "°", C.MUTED], ["hum " + w.hum + "%", C.MUTED], ["wind " + w.wind + "km", C.MUTED], ["uv " + w.uv, C.AMBER]]
+    .forEach(([s, c], i) => text(s, 228, 36 + i * 18, { font: "DMMono-11", color: c, datum: "TR" }));
+  icon16(CLOUD, 12, 117, C.SKY);
+  text(w.cond, 32, 118, { font: "PixelifySans-14", color: C.INK_DIM });
+}
+// Divisor pontilhado e três cartões
+for (let x = 12; x < 228; x += 5) hline(x, 140, 4, C.LINE);
+const cw = Math.floor((240 - 24 - 8) / 3);
+days.forEach((d, i) => {
+  const x = 12 + i * (cw + 4), y = 150;
+  fillRect(x, y, cw, 64, C.PANEL);
+  text(d[0], x + cw / 2, y + 10, { font: "Silkscreen-12", color: C.MUTED, datum: "MC" });
+  text(d[1], x + cw / 2, y + 30, { font: "VT323-32", color: C.INK, datum: "MC" });
+  text(d[2], x + cw / 2, y + 52, { font: "DMMono-11", color: C.MUTED, datum: "MC" });
+});
+strip(C.SKY, 60);
+</script>
+<script type="text/plain" id="scr-forecast" data-name="Forecast" data-tag="ref" data-about="Tela que já existe (ch_forecast.cpp), redesenhada aqui como referência de estilo: três linhas, faixa lateral, a de hoje em destaque.">// Forecast: cópia de ch_forecast.cpp (dados de exemplo)
+const days = [
+  ["TODAY",   "Partly cloudy", 18, 27],
+  ["+1 DAY",  "Rain",          17, 22],
+  ["+2 DAYS", "Clear",         16, 29],
+];
+const gMin = 16, gMax = 29;
+
+clear();
+statusBar("Forecast", "3-DAY", C.SKY);
+
+days.forEach(([label, desc, mn, mx], i) => {
+  const y = 32 + i * 56, today = i === 0;
+  const bg = today ? C.PANEL : C.BG;
+  fillRect(0, y, 240, 52, bg);
+  fillRect(0, y, 2, 52, today ? C.CORAL : C.LINE);
+  text(label, 10, y + 4, { font: "Silkscreen-16", color: today ? C.INK : C.INK_DIM });
+  dot(10, y + 28, 12, today ? C.SKY : C.MUTED);        // lugar do ícone
+  text(desc, 28, y + 28, { font: "DMMono-11", color: C.MUTED });
+
+  const bx = 90, bw = 130;
+  fillRect(bx, y + 10, bw, 8, C.PANEL2);
+  const x0 = bx + Math.round((mn - gMin) / (gMax - gMin) * bw);
+  const x1 = bx + Math.round((mx - gMin) / (gMax - gMin) * bw);
+  hgrad(x0, y + 10, Math.max(4, x1 - x0), 8, 0x561F, 0xFA89);
+  text(String(mn), 204, y + 28, { font: "DMMono-11", color: C.MUTED, datum: "TR" });
+  text(String(mx), 230, y + 28, { font: "DMMono-11", color: C.INK, datum: "TR" });
+});
+</script>
+
+<script type="text/plain" id="scr-sessions" data-name="Sessions" data-tag="ref" data-about="Tela que já existe (ch_sessions.cpp): até 6 sessões por página, ponto colorido pelo estado, IA e idade à direita.">// Sessions: cópia de ch_sessions.cpp (dados de exemplo)
+const rows = [
+  // projeto,          ia,       estado,    idade
+  ["geekmagic-desk",   "Claude", "working", "2m"],
+  ["fase3-fw",         "agy",    "working", "18m"],
+  ["octest",           "OpenCode","your",   "1m"],
+  ["api-faturas",      "Grok",   "needs",   "4m"],
+  ["landing",          "Claude", "done",    "1h"],
+];
+const stateColor = { working: C.SKY, needs: C.AMBER, your: C.MINT, done: C.MUTED, error: C.CORAL };
+
+clear();
+text("5 SESSIONS", 120, 10, { font: "Silkscreen-12", color: C.MUTED, datum: "TC" });
+
+rows.forEach(([proj, ai, st, age], i) => {
+  const y = 40 + i * 28;
+  fillRect(14, y + 8, 6, 6, stateColor[st]);
+  const right = ai + " · " + age;
+  text(right, 226, y + 4, { font: "DMMono-11", color: C.MUTED, datum: "TR" });
+  text(proj, 28, y + 4, { font: "DMMono-11", color: C.INK });
+  if (i < rows.length - 1) hline(14, y + 24, 212, C.LINE);
+});
+strip(C.AMBER, 100);
+</script>
+
+<script type="text/plain" id="scr-home" data-name="Home" data-tag="new" data-about="Home sem pet (ajuste homePet desligado): relógio, clima, limites das IAs, sessões, próxima reunião, uma cotação e a faixa das 24 h. Canal ch_home.cpp. Com homePet ligado a Home mostra o desenho com o pet (ch_pet_home.cpp).">// Home sem pet (dados de exemplo). Troque hora, sessões ou reunião para ver as faixas.
+const now = { hh: 14, mm: 32, dateLine: "FRI DEC 04", temp: "18°", cond: "Mostly clear" };   // Weather::describe (inglês, cabe na coluna)
+const limits = [ { tag: "CL", color: C.CORAL, pct: 72 }, { tag: "CX", color: C.LILAC, pct: 35 }, { tag: "AG", color: C.MINT, pct: 48 } ];
+const sessions = { working: 2, needsYou: 1 };          // 0 e 0 = NO ACTIVE SESSIONS
+const meet = { hm: "15:00", title: "Daily do time", inMin: 12, ongoing: false };
+const quote = { label: "PETR4", price: "R$41,39", change: "+0,3%", band: 1 };   // band: 1 MINT, -1 CORAL, 0 MUTED
+const hour = now.hh;
+
+clear();
+// Relógio: VT323-64 em x 8 (HH INK, ":" CORAL, MM AMBER)
+const hhS = String(now.hh).padStart(2, "0");
+const mmS = String(now.mm).padStart(2, "0");
+text(hhS, 8, 4, { font: "VT323-64", color: C.INK });
+text(":", 8 + textWidth(hhS, "VT323-64"), 4, { font: "VT323-64", color: C.CORAL });
+text(mmS, 8 + textWidth(hhS + ":", "VT323-64"), 4, { font: "VT323-64", color: C.AMBER });
+// Coluna direita: temperatura
+text(now.temp, 232, 8, { font: "VT323-32", color: C.INK, datum: "TR" });
+text(now.dateLine, 8, 64, { font: "DMMono-14", color: C.MUTED });
+// Condição na linha da data, à direita (a partir de x=104)
+text(now.cond, 232, 64, { font: "DMMono-14", color: C.INK_DIM, datum: "TR" });
+const dots = (y) => { for (let x = 8; x < 232; x += 5) fillRect(x, y, 4, 1, C.LINE); };
+dots(80);
+// Limites: só as IAs com dado, mesmo estilo de paintUsageRow
+limits.forEach((l, i) => {
+  const y = 86 + i * 18;
+  text(l.tag, 8, y, { font: "Silkscreen-12", color: l.color });
+  pixelBar(44, y + 3, 144, 7, l.pct, l.color);
+  text(Math.round(l.pct) + "%", 232, y, { font: "DMMono-14", color: l.color, datum: "TR" });
+});
+dots(142);
+// Sessões
+if (sessions.working === 0 && sessions.needsYou === 0) {
+  text("NO ACTIVE SESSIONS", 8, 148, { font: "DMMono-14", color: C.MUTED });
+} else {
+  let x = 8;
+  if (sessions.working) {
+    fillRect(x, 153, 6, 6, C.MINT);
+    const t = sessions.working + " WORKING";
+    text(t, x + 10, 148, { font: "DMMono-14", color: C.INK }); x += 10 + textWidth(t, "DMMono-14") + 14;
+  }
+  if (sessions.needsYou) {
+    fillRect(x, 153, 6, 6, C.AMBER);
+    text(sessions.needsYou + " NEEDS YOU", x + 10, 148, { font: "DMMono-14", color: C.INK });
+  }
+}
+// Próxima reunião
+text(meet.hm, 8, 164, { font: "DMMono-14", color: C.INK });
+let mx = 8 + textWidth(meet.hm, "DMMono-14") + 6;
+if (meet.ongoing) { text("NOW", mx, 164, { font: "DMMono-14", color: C.MINT }); mx += textWidth("NOW", "DMMono-14") + 6; }
+if (!meet.ongoing) text("IN " + meet.inMin + "M", 232, 164, { font: "DMMono-14", color: meet.inMin <= 15 ? C.AMBER : C.MUTED, datum: "TR" });
+text(meet.title, mx, 164, { font: "DMMono-14", color: C.INK });
+// Cotação (uma por vez)
+text(quote.label, 8, 180, { font: "Silkscreen-12", color: C.INK });
+const qx = 8 + textWidth(quote.label, "Silkscreen-12") + 8;
+text(quote.price, qx, 180, { font: "DMMono-14", color: C.INK_DIM });
+text(quote.change, qx + textWidth(quote.price, "DMMono-14") + 8, 180, { font: "DMMono-14", color: quote.band > 0 ? C.MINT : quote.band < 0 ? C.CORAL : C.MUTED });
+// TODAY + Nh LEFT + faixa de 24 h compacta
+text("TODAY", 8, 196, { font: "Silkscreen-12", color: C.MUTED });
+text((23 - hour) + "h LEFT", 56, 196, { font: "DMMono-14", color: C.INK_DIM });
+hline(128, 208, 104, C.LINE);
+for (let h = 0; h < 24; h++) {
+  const tx = 128 + Math.floor(104 * h / 24);
+  const col = h === hour ? C.AMBER : h % 6 === 0 ? C.INK_DIM : C.LINE;
+  const th = h === hour ? 8 : h % 6 === 0 ? 3 : 2;
+  vline(tx, 208 - th + 1, th, col);
+}
+// Rodapé: recado > aviso de chuva > HOME; IP à direita só no HOME
+text("HOME", 8, 215, { font: "DMMono-14", color: C.MUTED });
+text("192.168.0.42", 232, 215, { font: "DMMono-14", color: C.MUTED, datum: "TR" });
+strip(C.AMBER, 100);
+</script>
+
+<script type="text/plain" id="scr-relogio" data-name="Home Relógio" data-tag="new" data-about="Terceiro visual da Home, inspirado no tema Weather Clock Today do firmware de fábrica: temperatura e umidade no topo, condição, ícone do clima, relógio grande (minutos em âmbar), etiqueta das sessões, segundos, data com o dia da semana e duas barras de limite configuráveis. Com os arquivos de data-local/ (tools/genlocal.py, fora do git) usa o relógio Agency, os ícones 60x60 e o astronauta animado; sem eles, VT323, o ícone 16x16 e o pet em 2x. Troque bars, sessions e now.wmo.">// Home Relógio (dados de exemplo). bars: fonte de cada barra (configurável).
+// Fontes: claude_5h, claude_week, codex_5h, codex_week, agy_5h, agy_week, temp, humidity, off
+const now = { hh: 14, mm: 32, ss: 49, date: "04/12/2026", dow: "FRI", temp: "18°C", hum: "62%", cond: "Overcast", wmo: 3 };
+const sessions = { working: 2, needsYou: 1 };   // etiqueta: NEEDS YOU > WORKING > IDLE
+const bars = [ { src: "claude_5h", left: 72 }, { src: "claude_week", left: 35 } ];
+
+const SPARK = ["................",".......##.......",".......##.......","..##...##...##..","...##..##..##...","....##.##.##....",".....######.....",".##############.",".##############.",".....######.....","....##.##.##....","...##..##..##...","..##...##...##..",".......##.......",".......##.......","................"];
+const TERM = ["................","................",".##############.",".##############.",".#............#.",".#.#..........#.",".#..#.........#.",".#...#........#.",".#..#.........#.",".#.#...#####..#.",".#............#.",".#............#.",".##############.","................","................","................"];
+const SPARKLE = ["................",".......#........",".......#........","......###.......","......###.......",".....#####......","..###########...","....#######.....","..###########...",".....#####......","......###.......","......###.......",".......#........",".......#........","................","................"];
+const THERMO = ["................","......##........",".....#..#.......",".....#..#.......",".....#..#.......",".....#..#.......",".....#..#.......",".....#..#.......",".....####.......","....######......","...########.....","...########.....","...########.....","....######......",".....####.......","................"];
+const DROP = ["................",".......#........",".......#........","......###.......","......###.......",".....#####......",".....#####......","....#######.....","....#######.....","...#########....","...#########....","...#########....","....#######.....",".....#####......","................","................"];
+const CLOUD = [0x0000,0x0000,0x0000,0x07C0,0x0820,0x1010,0x2788,0x4824,0x4004,0x3FF8,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000];
+// Código WMO (Open-Meteo) -> ícone do OpenWeatherMap (nomes dos arquivos)
+const owm = (c) => c === 0 ? "01d" : c === 1 ? "02d" : c === 2 ? "03d" : c === 3 ? "04d"
+  : c === 45 || c === 48 ? "50d" : (c >= 51 && c <= 67) ? "09d" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "13d"
+  : c >= 80 && c <= 82 ? "10d" : c >= 95 ? "11d" : "04d";
+// Quadro do ícone em gm/w e gm/w30 (HomeClock::owmFrame, ICONS em tools/genlocal.py)
+const owmFrame = (c) => ["01d", "02d", "03d", "04d", "09d", "10d", "11d", "13d", "50d"].indexOf(owm(c));
+const SRC = {
+  claude_5h:   { icon: SPARK,   tag: "5H", color: C.CORAL, pct: true },
+  claude_week: { icon: SPARK,   tag: "WK", color: C.CORAL, pct: true },
+  codex_5h:    { icon: TERM,    tag: "5H", color: C.SKY,   pct: true },
+  codex_week:  { icon: TERM,    tag: "WK", color: C.SKY,   pct: true },
+  agy_5h:      { icon: SPARKLE, tag: "5H", color: C.LILAC, pct: true },
+  agy_week:    { icon: SPARKLE, tag: "WK", color: C.LILAC, pct: true },
+  temp:        { icon: THERMO,  tag: "",   color: C.AMBER, pct: false },
+  humidity:    { icon: DROP,    tag: "",   color: C.SKY,   pct: false },
+};
+
+clear();
+// Topo: temperatura em âmbar + umidade numa etiqueta verde (como "Seoul [KR]")
+text(now.temp, 8, 8, { font: "Silkscreen-16", color: C.AMBER });
+const px = 8 + textWidth(now.temp, "Silkscreen-16") + 10;
+const pw = textWidth(now.hum, "Silkscreen-12") + 10;
+fillRect(px, 6, pw, 18, C.MINT);
+text(now.hum, px + 5, 9, { font: "Silkscreen-12", color: C.BG });
+text(now.cond, 8, 30, { font: "PixelifySans-22", color: C.INK });
+// Ícone do clima: 60x60 de data-local (código do OpenWeatherMap) ou o 16x16 em 3x
+if (!image("gm/w", 178, 0, owmFrame(now.wmo))) icon16(CLOUD, 184, 2, C.INK, 3);
+
+// Relógio grande: HH branco, ":" apagado, MM âmbar (Agency 80 se houver)
+const ss = (now.ss + Math.floor(frame / 5)) % 60;
+const hh = String(now.hh).padStart(2, "0"), mm = String(now.mm).padStart(2, "0");
+const big = hasFont("AF80") ? "AF80" : "VT323-86", cy = big === "AF80" ? 64 : 56;
+text(hh, 4, cy, { font: big, color: C.INK });
+text(":", 4 + textWidth(hh, big), cy, { font: big, color: C.INK_DIM });
+text(mm, 4 + textWidth(hh + ":", big), cy, { font: big, color: C.AMBER });
+// Coluna da direita: etiqueta das sessões + segundos
+const tag = sessions.needsYou ? ["WAIT " + sessions.needsYou, C.AMBER]
+          : sessions.working ? ["WORK " + sessions.working, C.MINT] : ["IDLE", C.INK_DIM];
+fillRect(178, 66, 56, 20, tag[1]);
+text(tag[0], 206, 70, { font: "Silkscreen-12", color: C.BG, datum: "TC" });
+const sf = hasFont("AF40") ? "AF40" : "VT323-44";
+text(String(ss).padStart(2, "0"), 206, 94, { font: sf, color: C.INK, datum: "TC" });
+
+// Data + dia da semana em verde
+text(now.date, 8, 132, { font: "PixelifySans-22", color: C.INK });
+text(now.dow, 8 + textWidth(now.date + " ", "PixelifySans-22"), 132, { font: "PixelifySans-22", color: C.MINT });
+
+// Duas barras configuráveis: ícone, 5H/WK, cápsula, valor
+function capsule(x, y, w, h, pct, color) {
+  hline(x + 2, y, w - 4, C.INK); hline(x + 2, y + h - 1, w - 4, C.INK);
+  vline(x, y + 2, h - 4, C.INK); vline(x + w - 1, y + 2, h - 4, C.INK);
+  fillRect(x + 1, y + 1, 1, 1, C.INK); fillRect(x + w - 2, y + 1, 1, 1, C.INK);
+  fillRect(x + 1, y + h - 2, 1, 1, C.INK); fillRect(x + w - 2, y + h - 2, 1, 1, C.INK);
+  const fw = Math.round((w - 6) * Math.max(0, Math.min(100, pct)) / 100);
+  if (fw > 0) fillRect(x + 3, y + 3, fw, h - 6, color);
+}
+bars.forEach((b, i) => {
+  const s = SRC[b.src]; if (!s) return;
+  const y = 176 + i * 26;
+  icon16(s.icon, 6, y + 1, s.color);
+  if (s.tag) text(s.tag, 26, y + 3, { font: "Silkscreen-12", color: C.MUTED });
+  capsule(46, y + 2, 70, 14, s.pct ? b.left : b.value, s.color);
+  const v = s.pct ? b.left + "%" : b.label;
+  text(v, 122, y + 1, { font: "DMMono-14", color: s.pct && b.left < 20 ? C.CORAL : C.INK });
+});
+
+// Canto: astronauta animado (72x69, data-local) ou o pet em 2x
+if (!image("gm/astro", 162, 156, frame)) {
+  const petSrc = document.getElementById("scr-pet").textContent.split(/\r?\nclear\(\);/)[0];
+  const P = new Function("C", petSrc + "; return activePet;")(C);
+  sprite(P.frames.idle, 172, 162, P.pal, 2);
+}
+strip(C.AMBER, 100);
+</script>
+
+<script type="text/plain" id="scr-blank" data-name="Em branco" data-tag="" data-about="Ponto de partida para uma tela nova, com a barra de status e a faixa de baixo já no lugar.">// Tela nova
+clear();
+statusBar("Nova tela", "META", C.LILAC);
+
+text("42", 120, 110, { font: "VT323-86", color: C.INK, datum: "MC" });
+text("UM DETALHE", 120, 160, { font: "Silkscreen-12", color: C.MUTED, datum: "MC" });
+strip(C.LILAC, 50);
+</script>
+
+<script>
+(() => {
+  // ---------- Paleta: valores RGB565 do theme.h ----------
+  const T565 = {
+    BG: 0x0000, PANEL: 0x20C5, PANEL2: 0x2907, LINE: 0x3148,
+    INK: 0xFFBC, INK_DIM: 0xD676, MUTED: 0x8BF2,
+    CORAL: 0xFA89, AMBER: 0xFE88, MINT: 0x8F2E, SKY: 0x55BF, LILAC: 0xC43F,
+  };
+  const SOURCE_HEX = {
+    BG: "#000000", PANEL: "#1F1A28", PANEL2: "#2A2236", LINE: "#34293F",
+    INK: "#FFF8E8", INK_DIM: "#D8CDB8", MUTED: "#8A7F96",
+    CORAL: "#FF5247", AMBER: "#FFD23F", MINT: "#8FE574", SKY: "#54B6FF", LILAC: "#C385FF",
+  };
+  const C = Object.freeze({ ...T565 });
+
+  const rgbOf565 = (v) => {
+    const r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
+    return [Math.round(r * 255 / 31), Math.round(g * 255 / 63), Math.round(b * 255 / 31)];
+  };
+  const to565 = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+  const hex2 = (n) => n.toString(16).padStart(2, "0");
+  const css565 = (v) => { const [r, g, b] = rgbOf565(v); return `rgb(${r},${g},${b})`; };
+  const hexOf565 = (v) => "#" + rgbOf565(v).map(hex2).join("").toUpperCase();
+  function colorArg(c) {
+    if (typeof c === "number") return c & 0xFFFF;
+    if (typeof c === "string" && /^#?[0-9a-f]{6}$/i.test(c)) {
+      const s = c.replace("#", "");
+      return to565(parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16));
+    }
+    throw new Error("Cor inválida: " + c + " (use C.NOME, 0xRGB565 ou \"#RRGGBB\")");
+  }
+
+  // ---------- Fontes do aparelho ----------
+  const FONTS = {
+    "DMMono-11":        ["DM Mono", 11],
+    "DMMono-14":        ["DM Mono", 14],
+    "PixelifySans-14":  ["Pixelify Sans", 14],
+    "PixelifySans-22":  ["Pixelify Sans", 22],
+    "Silkscreen-12":    ["Silkscreen", 12],
+    "Silkscreen-16":    ["Silkscreen", 16],
+    "VT323-32":         ["VT323", 32],
+    "VT323-44":         ["VT323", 44],
+    "VT323-64":         ["VT323", 64],
+    "VT323-86":         ["VT323", 86],
+  };
+  const fontCss = (name) => {
+    const f = FONTS[name];
+    if (!f) throw new Error(`Fonte "${name}" não existe no aparelho. Disponíveis: ${Object.keys(FONTS).join(", ")}`);
+    return `${f[1]}px "${f[0]}", monospace`;
+  };
+  // Glifos do aparelho: ASCII 0x20–0x7E + ° + ·
+  // Mesmo conjunto das fontes (ACCENTS em tools/genfonts.py, Text::glyphOk no firmware).
+  const ACCENTS = new Set([..."°·ÀÁÂÃÄÇÈÉÊËÍÎÏÑÓÔÕÖÚÛÜàáâãäçèéêëíîïñóôõöúûüªº«»¡¿"]);
+  const glyphOk = (ch) => { const c = ch.codePointAt(0); return (c >= 0x20 && c <= 0x7E) || ACCENTS.has(ch); };
+
+  // ---------- Arquivos locais (data-local/, fora do git; tools/genlocal.py) ----------
+  // Fontes .vlw e imagens .dimg que só existem nesta máquina. Sem eles as telas
+  // usam o que têm (hasFont/hasImage) e o simulador funciona igual.
+  const LOCAL_BASE = "../../data-local/";
+  const LOCAL_FONTS = ["AF80", "AF40"];
+  const LOCAL_IMGS = ["gm/astro", "gm/w", "gm/w30", "gm/th"];
+  const vlw = {}, dimg = {};
+  function parseVlw(buf) {
+    const dv = new DataView(buf), n = dv.getUint32(0);
+    const f = { size: dv.getUint32(8), asc: dv.getUint32(16), desc: dv.getUint32(20), g: new Map() };
+    let off = 24 + 28 * n;
+    for (let i = 0; i < n; i++) {
+      const b = 24 + 28 * i;
+      const g = { h: dv.getUint32(b + 4), w: dv.getUint32(b + 8), adv: dv.getUint32(b + 12), dy: dv.getInt32(b + 16), dx: dv.getInt32(b + 20) };
+      g.px = new Uint8Array(buf, off, g.w * g.h); off += g.w * g.h;
+      f.g.set(dv.getUint32(b), g);
+    }
+    return f;
+  }
+  function parseDimg(buf) {
+    const dv = new DataView(buf);
+    if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== "DIMG") throw new Error("não é DIMG");
+    const d = { w: dv.getUint16(4, true), h: dv.getUint16(6, true), frames: dv.getUint16(8, true), delay: dv.getUint16(10, true), bpp: dv.getUint8(12), pal: [] };
+    const nc = dv.getUint16(14, true);
+    for (let i = 0; i < nc; i++) d.pal.push(dv.getUint16(16 + 2 * i, true));
+    d.stride = Math.ceil(d.w * d.bpp / 8); d.data = new Uint8Array(buf, 16 + 2 * nc);
+    return d;
+  }
+  const localReady = Promise.all([
+    ...LOCAL_FONTS.map((n) => fetch(LOCAL_BASE + "fonts/" + n + ".vlw").then((r) => r.ok ? r.arrayBuffer() : null).then((b) => { if (b) vlw[n] = parseVlw(b); }).catch(() => {})),
+    ...LOCAL_IMGS.map((n) => fetch(LOCAL_BASE + n + ".dimg").then((r) => r.ok ? r.arrayBuffer() : null).then((b) => { if (b) dimg[n] = parseDimg(b); }).catch(() => {})),
+  ]);
+
+  // ---------- Canvas e API de desenho ----------
+  const cv = document.getElementById("screen");
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  let warnings = [];
+  const warnOnce = (msg) => { if (!warnings.includes(msg)) warnings.push(msg); };
+
+  const api = {
+    C,
+    clear() { ctx.fillStyle = css565(C.BG); ctx.fillRect(0, 0, 240, 240); },
+    fillRect(x, y, w, h, c) {
+      ctx.fillStyle = css565(colorArg(c));
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      if (x < 0 || y < 0 || x + w > 240 || y + h > 240) warnOnce(`Retângulo fora da tela em (${x}, ${y}).`);
+    },
+    hline(x, y, w, c) { api.fillRect(x, y, w, 1, c); },
+    vline(x, y, h, c) { api.fillRect(x, y, 1, h, c); },
+    dot(x, y, s, c) { api.fillRect(x, y, s, s, c); },
+    // Sprite indexado (como o pet em data/pet/pet.bin): linhas de caracteres,
+    // pal mapeia caractere -> cor; "." é transparente (fica o fundo).
+    sprite(rows, x, y, pal, scale = 1) {
+      rows.forEach((r, j) => {
+        for (let i = 0; i < r.length; i++) {
+          const c = pal[r[i]];
+          if (c !== undefined) api.fillRect(x + i * scale, y + j * scale, scale, scale, c);
+        }
+      });
+    },
+    // Ícone 16x16 em pixel art, como WeatherIcon/QuotaIcon no firmware:
+    // 16 linhas ("#" aceso, "." apagado) ou 16 números de 16 bits (MSB à esquerda).
+    icon16(rows, x, y, c, scale = 1) {
+      rows.forEach((r, j) => {
+        for (let i = 0; i < 16; i++) {
+          const on = typeof r === "number" ? (r >> (15 - i)) & 1 : r[i] === "#";
+          if (on) api.fillRect(x + i * scale, y + j * scale, scale, scale, c);
+        }
+      });
+    },
+    textWidth(s, font = "DMMono-11") {
+      if (vlw[font]) return [...String(s)].reduce((a, ch) => a + (vlw[font].g.get(ch.codePointAt(0))?.adv ?? 0), 0);
+      ctx.font = fontCss(font); return Math.ceil(ctx.measureText(String(s)).width);
+    },
+    hasFont(name) { return !!vlw[name] || !!FONTS[name]; },
+    hasImage(name) { return !!dimg[name]; },
+    // Imagem .dimg de data-local/ (paleta + quadros), como src/ui/dimg.cpp.
+    image(name, x, y, frame = 0) {
+      const d = dimg[name]; if (!d) return false;
+      const fr = ((frame % d.frames) + d.frames) % d.frames, base = fr * d.h * d.stride;
+      for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+        const b = d.data[base + j * d.stride + (d.bpp === 8 ? i : i >> 1)];
+        const idx = d.bpp === 8 ? b : (i & 1 ? b & 15 : b >> 4);
+        ctx.fillStyle = css565(d.pal[idx] ?? 0); ctx.fillRect(x + i, y + j, 1, 1);
+      }
+      return true;
+    },
+    text(s, x, y, opt = {}) {
+      const font = opt.font || "DMMono-11";
+      const color = colorArg(opt.color ?? C.INK);
+      const datum = (opt.datum || "TL").toUpperCase();
+      if (vlw[font]) {
+        // Fonte suave do aparelho: alfa de cada glifo misturado com o fundo (C.BG)
+        const f = vlw[font], str = String(s), w = api.textWidth(str, font);
+        const h = datum[1], v = datum[0];
+        let x0 = Math.round(h === "L" ? x : h === "C" ? x - w / 2 : x - w);
+        const top = Math.round(v === "T" ? y : v === "M" ? y - (f.asc + f.desc) / 2 : y - f.asc - f.desc);
+        const fr = (color >> 11) & 31, fg = (color >> 5) & 63, fb = color & 31;
+        const br = (C.BG >> 11) & 31, bgg = (C.BG >> 5) & 63, bb = C.BG & 31;
+        for (const ch of str) {
+          const g = f.g.get(ch.codePointAt(0));
+          if (!g) { warnOnce(`Sem glifo "${ch}" na fonte ${font}.`); continue; }
+          const gy = top + f.asc - g.dy;
+          for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
+            const a = g.px[j * g.w + i]; if (!a) continue;
+            const mix = (p, q) => Math.round(q + (p - q) * a / 255);
+            ctx.fillStyle = css565((mix(fr, br) << 11) | (mix(fg, bgg) << 5) | mix(fb, bb));
+            ctx.fillRect(x0 + g.dx + i, gy + j, 1, 1);
+          }
+          x0 += g.adv;
+        }
+        if (x0 > 240) warnOnce(`Texto passa da borda: "${str}".`);
+        return;
+      }
+      let str = String(s);
+
+      const bad = [...str].filter((ch) => !glyphOk(ch));
+      if (bad.length) {
+        warnOnce(`Sem glifo no aparelho: ${[...new Set(bad)].join(" ")} (em "${str}"). No aparelho viram "?" (ou a letra sem acento).`);
+        str = [...str].filter(glyphOk).join("");
+      }
+      ctx.font = fontCss(font);
+      ctx.fillStyle = css565(color);
+      const h = datum[1], v = datum[0];
+      ctx.textAlign = h === "L" ? "left" : h === "C" ? "center" : "right";
+      ctx.textBaseline = v === "T" ? "top" : v === "M" ? "middle" : "bottom";
+      ctx.fillText(str, Math.round(x), Math.round(y));
+      const w = ctx.measureText(str).width;
+      const left = h === "L" ? x : h === "C" ? x - w / 2 : x - w;
+      if (left < 0 || left + w > 240) warnOnce(`Texto passa da borda: "${str}" (${Math.round(left)} a ${Math.round(left + w)} px).`);
+    },
+    bar(x, y, w, h, pct, c, bg = C.PANEL2) {
+      api.fillRect(x, y, w, h, bg);
+      const p = Math.max(0, Math.min(100, Number(pct) || 0));
+      const fw = Math.round(w * p / 100);
+      if (fw > 0) api.fillRect(x, y, fw, h, c);
+    },
+    pixelBar(x, y, w, h, pct, c) {
+      // 9 segmentos com 1 px de vão; cada um aceso inteiro (regra do CLAUDE.md)
+      const seg = (w - 8) / 9;
+      for (let i = 0; i < 9; i++) {
+        const sx = Math.round(x + i * (seg + 1));
+        api.fillRect(sx, y, Math.round(seg), h, pct > i * 11.11 ? c : C.PANEL2);
+      }
+    },
+    hgrad(x, y, w, h, a, b) {
+      const A = colorArg(a), B = colorArg(b);
+      const ar = (A >> 11) & 31, ag = (A >> 5) & 63, ab = A & 31;
+      const br = (B >> 11) & 31, bg = (B >> 5) & 63, bb = B & 31;
+      for (let i = 0; i < w; i++) {
+        const t = w > 1 ? i / (w - 1) : 0;
+        const v = (Math.round(ar + t * (br - ar)) << 11) | (Math.round(ag + t * (bg - ag)) << 5) | Math.round(ab + t * (bb - ab));
+        ctx.fillStyle = css565(v);
+        ctx.fillRect(Math.round(x) + i, Math.round(y), 1, Math.round(h));
+      }
+    },
+    statusBar(title, meta = "", accent = C.AMBER, metaColor = C.MUTED) {
+      api.fillRect(0, 0, 240, 22, C.BG);
+      api.text(title, 120, 11, { font: "Silkscreen-12", color: C.INK, datum: "MC" });
+      if (meta) api.text(meta, 236, 11, { font: "DMMono-11", color: metaColor, datum: "MR" });
+      api.hline(0, 22, 240, accent);
+    },
+    strip(c, pct = 100) {
+      ctx.fillStyle = css565(C.BG); ctx.fillRect(0, 230, 240, 2);
+      const w = Math.round(240 * Math.max(0, Math.min(100, pct)) / 100);
+      if (w) { ctx.fillStyle = css565(colorArg(c)); ctx.fillRect(0, 230, w, 2); }
+    },
+  };
+
+  // ---------- Overlays (desenhados por cima, não fazem parte da tela) ----------
+  const overlay = { grid: false, guides: true };
+  function drawOverlays() {
+    if (overlay.grid) {
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      for (let i = 8; i < 240; i += 8) { ctx.fillRect(i, 0, 1, 240); ctx.fillRect(0, i, 240, 1); }
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      for (let i = 40; i < 240; i += 40) { ctx.fillRect(i, 0, 1, 240); ctx.fillRect(0, i, 240, 1); }
+    }
+    if (overlay.guides) {
+      ctx.fillStyle = "rgba(255,210,63,0.35)";
+      ctx.fillRect(0, 229, 240, 1); ctx.fillRect(0, 232, 240, 1);   // faixa do indicador
+      ctx.fillStyle = "rgba(255,210,63,0.18)";
+      ctx.fillRect(120, 0, 1, 240);                                  // centro
+    }
+  }
+
+  // ---------- Telas ----------
+  const screens = [...document.querySelectorAll('script[type="text/plain"][id^="scr-"]')].map((el) => ({
+    id: el.id.slice(4), name: el.dataset.name, tag: el.dataset.tag, about: el.dataset.about,
+    original: el.textContent.replace(/^\n/, ""),
+  }));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const codeEl = document.getElementById("code");
+  const statusEl = document.getElementById("status");
+  const aboutEl = document.getElementById("about");
+  let current = screens[0];
+
+  function render() {
+    warnings = [];
+    let error = null;
+    try {
+      const fn = new Function(...Object.keys(api), "frame", '"use strict";\n' + codeEl.value);
+      fn(...Object.values(api), animFrame);
+    } catch (e) {
+      error = e && e.message ? e.message : String(e);
+    }
+    drawOverlays();
+    statusEl.replaceChildren();
+    const line = (cls, txt) => { const d = document.createElement("div"); d.className = cls; d.textContent = txt; statusEl.append(d); };
+    if (error) line("err", "Erro no código: " + error);
+    warnings.forEach((w) => line("warn", "Aviso: " + w));
+    if (!error && !warnings.length) line("ok", "Desenhado sem avisos.");
+  }
+
+  // Telas que usam "frame" animam a 5 Hz, como o tick() do firmware.
+  let animFrame = 0;
+  setInterval(() => { if (/frame/.test(codeEl.value)) { animFrame++; render(); } }, 200);
+  localReady.then(() => render());
+
+  let t = null;
+  codeEl.addEventListener("input", () => {
+    store.set("desk-sim:" + current.id, codeEl.value);
+    clearTimeout(t); t = setTimeout(render, 120);
+  });
+  codeEl.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault();
+      const s = codeEl.selectionStart, en = codeEl.selectionEnd;
+      codeEl.setRangeText("  ", s, en, "end");
+      codeEl.dispatchEvent(new Event("input"));
+    }
+  });
+
+  const tabsEl = document.getElementById("tabs");
+  function select(scr) {
+    current = scr;
+    [...tabsEl.children].forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === scr.id)));
+    aboutEl.textContent = scr.about;
+    codeEl.value = store.get("desk-sim:" + scr.id) ?? scr.original;
+    store.set("desk-sim:last", scr.id);
+    if (location.hash !== "#" + scr.id) history.replaceState(null, "", "#" + scr.id);
+    render();
+  }
+  screens.forEach((scr) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tab"; b.role = "tab"; b.dataset.id = scr.id; b.id = "tab-" + scr.id;
+    b.append(scr.name);
+    if (scr.tag) {
+      const tg = document.createElement("span");
+      tg.className = "tag " + scr.tag;
+      tg.textContent = scr.tag === "new" ? "nova" : "existe";
+      b.append(tg);
+    }
+    b.addEventListener("click", () => select(scr));
+    tabsEl.append(b);
+  });
+
+  document.getElementById("b-reset").addEventListener("click", () => {
+    store.del("desk-sim:" + current.id);
+    codeEl.value = current.original;
+    render();
+  });
+  const copyBtn = document.getElementById("b-copy");
+  copyBtn.addEventListener("click", () => {
+    const done = (msg) => { copyBtn.textContent = msg; setTimeout(() => (copyBtn.textContent = "Copiar código"), 1400); };
+    navigator.clipboard?.writeText(codeEl.value).then(() => done("Copiado"), () => { codeEl.select(); done("Selecionado: Ctrl+C"); })
+      ?? (codeEl.select(), done("Selecionado: Ctrl+C"));
+  });
+
+  // Zoom e overlays
+  const zoomBtns = [...document.querySelectorAll(".seg button[data-z]")];
+  function setZoom(z) {
+    document.documentElement.style.setProperty("--screen-px", 240 * z + "px");
+    zoomBtns.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.z) === z)));
+    store.set("desk-sim:zoom", String(z));
+  }
+  zoomBtns.forEach((b) => b.addEventListener("click", () => setZoom(Number(b.dataset.z))));
+  const toggle = (id, key) => {
+    const b = document.getElementById(id);
+    b.addEventListener("click", () => { overlay[key] = !overlay[key]; b.setAttribute("aria-pressed", String(overlay[key])); render(); });
+  };
+  toggle("tg-grid", "grid"); toggle("tg-guides", "guides");
+
+  // Leitura de x, y e cor sob o cursor
+  const readout = document.getElementById("readout");
+  const byValue = Object.fromEntries(Object.entries(T565).map(([k, v]) => [v, k]));
+  cv.addEventListener("mousemove", (e) => {
+    const r = cv.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * 240), y = Math.floor((e.clientY - r.top) / r.height * 240);
+    if (x < 0 || y < 0 || x > 239 || y > 239) return;
+    const [pr, pg, pb] = ctx.getImageData(x, y, 1, 1).data;
+    const v = to565(pr, pg, pb);
+    const name = byValue[v] ? "C." + byValue[v] : "0x" + v.toString(16).toUpperCase().padStart(4, "0");
+    readout.innerHTML = "";
+    const add = (label, val, sw) => {
+      const s = document.createElement("span");
+      if (sw) { const i = document.createElement("i"); i.className = "swatch-inline"; i.style.background = sw; s.append(i); }
+      s.append(label + " "); const b = document.createElement("b"); b.textContent = val; s.append(b);
+      readout.append(s);
+    };
+    add("x", String(x)); add("y", String(y)); add("cor", name, `rgb(${pr},${pg},${pb})`);
+  });
+
+  // Paleta clicável (insere C.NOME no cursor)
+  const pal = document.getElementById("palette");
+  Object.entries(T565).forEach(([k, v]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sw"; b.title = "Inserir C." + k + " no código";
+    const i = document.createElement("i"); i.style.background = css565(v);
+    const sp = document.createElement("span");
+    const bb = document.createElement("b"); bb.textContent = "C." + k;
+    const sm = document.createElement("small"); sm.textContent = `0x${v.toString(16).toUpperCase().padStart(4, "0")} · ${SOURCE_HEX[k]}`;
+    sp.append(bb, sm); b.append(i, sp);
+    b.addEventListener("click", () => {
+      const s = codeEl.selectionStart;
+      codeEl.setRangeText("C." + k, s, codeEl.selectionEnd, "end");
+      codeEl.focus(); codeEl.dispatchEvent(new Event("input"));
+    });
+    pal.append(b);
+  });
+
+  // Amostras das fontes
+  const fontsEl = document.getElementById("fonts");
+  Object.entries(FONTS).forEach(([name, [fam, px]]) => {
+    const row = document.createElement("div"); row.className = "fontrow";
+    const c = document.createElement("code"); c.textContent = name; c.title = "Inserir o nome no código";
+    c.addEventListener("click", () => {
+      const s = codeEl.selectionStart;
+      codeEl.setRangeText(`"${name}"`, s, codeEl.selectionEnd, "end");
+      codeEl.focus(); codeEl.dispatchEvent(new Event("input"));
+    });
+    const sample = document.createElement("span"); sample.className = "sample";
+    sample.style.font = `${Math.min(px, 44)}px "${fam}", monospace`;
+    sample.textContent = px >= 32 ? "12:45 39%" : "NEEDS YOU · 2M 27°";
+    row.append(c, sample); fontsEl.append(row);
+  });
+
+  // Início: espera as fontes do aparelho para o primeiro desenho
+  const z = Number(store.get("desk-sim:zoom")) || 2;
+  setZoom([1, 2, 3].includes(z) ? z : 2);
+  const fromHash = () => screens.find((s) => "#" + s.id === location.hash);
+  const start = fromHash() || screens.find((s) => s.id === store.get("desk-sim:last")) || screens[0];
+  const loads = Object.values(FONTS).map(([fam, px]) => document.fonts.load(`${px}px "${fam}"`));
+  select(start);
+  Promise.allSettled(loads).then(() => render());
+  window.addEventListener("hashchange", () => { const s = fromHash(); if (s && s !== current) select(s); });
+})();
+</script>
